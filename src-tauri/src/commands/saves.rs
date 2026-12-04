@@ -11,15 +11,16 @@ use crate::{
     },
 };
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn backup_saves(
-    save_paths: Vec<&str>,
+    save_paths: Vec<String>,
     zip_path: &str,
     max_count: usize,
-    state: tauri::State<'_, PocketSyncState>,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    state: bridge::State<'_, PocketSyncState>,
+    hash_cache: bridge::State<'_, HashCacheState>,
 ) -> Result<bool, ()> {
     debug!("Command: backup_saves");
+    let save_paths: Vec<&str> = save_paths.iter().map(|s| s.as_str()).collect();
     let pocket_path = state.0.pocket_path.read().await;
     let hash_cache = hash_cache.inner().clone();
     build_save_zip(&pocket_path, save_paths, zip_path, max_count, hash_cache)
@@ -29,10 +30,10 @@ pub async fn backup_saves(
     Ok(true)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn list_backup_saves(
     backup_path: &str,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    hash_cache: bridge::State<'_, HashCacheState>,
 ) -> Result<BackupSavesResponse, AppError> {
     debug!("Command: list_backup_saves");
     let path = PathBuf::from(backup_path);
@@ -52,7 +53,7 @@ pub async fn list_backup_saves(
     })
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn list_saves_in_zip(zip_path: &str) -> Result<Vec<SaveZipFile>, AppError> {
     debug!("Command: list_saves_in_zip");
     let path = PathBuf::from(zip_path);
@@ -63,10 +64,10 @@ pub async fn list_saves_in_zip(zip_path: &str) -> Result<Vec<SaveZipFile>, AppEr
     Ok(read_saves_in_zip(&path).await?)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn list_saves_on_pocket(
-    state: tauri::State<'_, PocketSyncState>,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    state: bridge::State<'_, PocketSyncState>,
+    hash_cache: bridge::State<'_, HashCacheState>,
 ) -> Result<Vec<SaveZipFile>, AppError> {
     debug!("Command: list_saves_on_pocket");
     let pocket_path = state.0.pocket_path.read().await;
@@ -75,11 +76,11 @@ pub async fn list_saves_on_pocket(
     Ok(read_saves_in_folder(&saves_path, Some(hash_cache)).await?)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn restore_save(
     zip_path: &str,
     file_path: &str,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<(), ()> {
     debug!("Command: restore_save");
     let pocket_path = state.0.pocket_path.read().await;

@@ -2,7 +2,7 @@ use crate::{PocketSyncState, app_error::AppError, file_cache::get_file_with_cach
 use log::debug;
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, io::ErrorKind, path::Path, sync::Arc};
-use tauri::Manager;
+use bridge::Manager;
 use tokio::{fs, io::AsyncReadExt, sync::Semaphore};
 
 #[derive(Serialize, Deserialize)]
@@ -26,10 +26,10 @@ pub struct FullPlatformData {
     archived: HashMap<PlatformShortName, PlatformData>,
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn all_platform_data(
-    state: tauri::State<'_, PocketSyncState>,
-    _app_handle: tauri::AppHandle,
+    state: bridge::State<'_, PocketSyncState>,
+    _app_handle: bridge::AppHandle,
 ) -> Result<FullPlatformData, AppError> {
     debug!("Command: all_platform_data");
 
@@ -120,10 +120,10 @@ async fn read_platforms_from_dir(
     Ok(platforms)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn all_platform_images(
-    state: tauri::State<'_, PocketSyncState>,
-    app_handle: tauri::AppHandle,
+    state: bridge::State<'_, PocketSyncState>,
+    app_handle: bridge::AppHandle,
 ) -> Result<HashMap<PlatformShortName, Vec<u8>>, AppError> {
     debug!("Command: all_platform_images");
 
@@ -214,9 +214,9 @@ pub async fn all_platform_images(
     Ok(images)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn archive_unarchive_platforms(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     archive: Vec<String>,
     unarchive: Vec<String>,
 ) -> Result<(), AppError> {
