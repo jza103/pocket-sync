@@ -1,4 +1,5 @@
-import { invoke } from "@tauri-apps/api/core"
+import { invoke } from "../host/core"
+import { open as openDialog } from "../host/dialog"
 import {
   FileCopy,
   FirmwareInfo,
@@ -12,10 +13,17 @@ import {
   PlatformId,
   UpdatersJSON,
 } from "../types"
-import { debug } from "@tauri-apps/plugin-log"
-import { path } from "@tauri-apps/api"
+import { debug } from "../host/log"
+import { path } from "../host/path"
 
-export const invokeOpenPocket = async () => invoke<string | null>("open_pocket")
+export const invokeOpenPocket = async () => {
+  const picked = await openDialog({
+    directory: true,
+    title: "Choose your Pocket's SD card",
+  })
+  if (!picked) return null
+  return invokeOpenPocketFolder(picked)
+}
 
 export const invokeOpenPocketFolder = async (path: string) =>
   invoke<string | null>("open_pocket_folder", {
@@ -343,3 +351,51 @@ export const invokeGetAllUpdatersFiles = async (): Promise<
 > => {
   return await invoke<Record<string, UpdatersJSON>>("get_all_updaters_files")
 }
+
+// ---------- Pocket Manager additions ----------
+
+export type CustomSource = {
+  kind: "github" | "feed"
+  value: string
+  prerelease: boolean
+}
+
+export const invokeListCustomSources = () =>
+  invoke<CustomSource[]>("list_custom_sources")
+
+export const invokeAddCustomSource = (
+  kind: CustomSource["kind"],
+  value: string,
+  prerelease: boolean
+) => invoke<CustomSource[]>("add_custom_source", { kind, value, prerelease })
+
+export const invokeRemoveCustomSource = (value: string) =>
+  invoke<CustomSource[]>("remove_custom_source", { value })
+
+export type OrphanRisk = "config" | "coreFiles" | "empty" | "userData"
+
+export type OrphanItem = {
+  path: string
+  isDir: boolean
+  risk: OrphanRisk
+  reason: string
+  size: number
+  fileCount: number
+  selectedByDefault: boolean
+}
+
+export type OrphanScan = {
+  items: OrphanItem[]
+  installedCores: string[]
+  platformsInUse: string[]
+  unreadableCores: string[]
+}
+
+export const invokeScanForOrphans = () => invoke<OrphanScan>("scan_for_orphans")
+
+export const invokeRemoveOrphans = (paths: string[], backup: boolean) =>
+  invoke<{
+    removed: string[]
+    failed: [string, string][]
+    backupFolder: string | null
+  }>("remove_orphans", { paths, backup })

@@ -1,0 +1,118 @@
+name: Build Pocket Manager
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [created]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: "npm"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - run: cargo test
+        working-directory: src-tauri
+
+  windows-exe:
+    runs-on: windows-latest
+    env:
+      # Link the C runtime statically so the exe needs no Visual C++
+      # redistributable: it runs on a bare Windows install.
+      RUSTFLAGS: "-C target-feature=+crt-static"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: "npm"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+      - run: npm ci
+      - run: npm run build
+      - run: cargo build --release
+        working-directory: src-tauri
+
+      - name: Show the DLLs the exe needs (should all ship with Windows)
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          & $dumpbin.FullName /dependents src-tauri\target\release\PocketManager.exe
+          $deps = & $dumpbin.FullName /dependents src-tauri\target\release\PocketManager.exe | Select-String "\.dll" | ForEach-Object { $_.ToString().Trim() }
+          $bad = $deps | Where-Object { $_ -match "^(vcruntime|msvcp|webview2|ucrtbase)" -or $_ -match "^api-ms-win-crt" }
+          if ($bad) { Write-Error "Exe depends on non-system DLLs: $bad"; exit 1 }
+
+      - name: Smoke test the exe from a fake SD card
+        shell: pwsh
+        run: |
+          $card = Join-Path $env:RUNNER_TEMP "card"
+          New-Item -ItemType Directory -Force "$card\Cores\test.Core", "$card\Assets", "$card\Platforms", "$card\Settings\gone.Core", "$card\PocketManager" | Out-Null
+          '{"product":"Analogue Pocket"}' | Set-Content "$card\Analogue_Pocket.json"
+          '{"core":{"metadata":{"platform_ids":["test"],"version":"1.0"}}}' | Set-Content "$card\Cores\test.Core\core.json"
+          '{}' | Set-Content "$card\Settings\gone.Core\x.json"
+          Copy-Item src-tauri\target\release\PocketManager.exe "$card\PocketManager\"
+          $out = Join-Path $env:RUNNER_TEMP "out.txt"
+          $p = Start-Process -FilePath "$card\PocketManager\PocketManager.exe" -ArgumentList "--no-browser" -RedirectStandardOutput $out -PassThru -WorkingDirectory $env:RUNNER_TEMP
+          Start-Sleep -Seconds 4
+          Get-Content $out
+          $url = (Select-String -Path $out -Pattern "http://127\.0\.0\.1:\d+/#token=[0-9a-f]+").Matches[0].Value
+          $base = ($url -split "/#")[0]
+          $token = ($url -split "token=")[1]
+          $h = @{ "x-bridge-token" = $token }
+          $envInfo = Invoke-RestMethod -Method Post -Uri "$base/api/invoke/get_app_env" -Headers $h
+          $envInfo | ConvertTo-Json
+          if (-not $envInfo.startupPocket) { Write-Error "did not detect the card it is sitting on"; exit 1 }
+          Invoke-RestMethod -Method Post -Uri "$base/api/invoke/open_pocket_folder" -Headers $h -Body (@{ pocketPath = $envInfo.startupPocket } | ConvertTo-Json) -ContentType "application/json"
+          $scan = Invoke-RestMethod -Method Post -Uri "$base/api/invoke/scan_for_orphans" -Headers $h
+          $scan | ConvertTo-Json -Depth 5
+          if (-not ($scan.items | Where-Object { $_.path -eq "Settings/gone.Core" })) { Write-Error "clean-up scan missed Settings/gone.Core"; exit 1 }
+          $page = Invoke-WebRequest -Uri "$base/" -UseBasicParsing
+          if ($page.Content -notmatch "Pocket Manager") { Write-Error "UI not served"; exit 1 }
+          try { Invoke-RestMethod -Method Post -Uri "$base/api/invoke/get_app_env"; Write-Error "token not enforced"; exit 1 } catch { "token enforced" }
+          Stop-Process -Id $p.Id
+          if (-not (Test-Path "$card\PocketManager\data\logs\pocket-manager.log")) { Write-Error "data folder not next to exe"; exit 1 }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package\PocketManager | Out-Null
+          Copy-Item src-tauri\target\release\PocketManager.exe package\PocketManager\
+          Copy-Item docs\pocket-manager\README.txt package\PocketManager\
+          Compress-Archive -Path package\PocketManager -DestinationPath PocketManager-windows.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PocketManager-windows
+          path: package/
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        shell: pwsh
+        run: gh release upload "${{ github.event.release.tag_name }}" PocketManager-windows.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -9,17 +9,17 @@ use crate::{
 };
 use log::{debug, error};
 use std::path::PathBuf;
-use tauri::{Emitter, Window};
+use bridge::{Emitter, Window};
 use tokio::sync::mpsc;
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn find_required_files(
-    state: tauri::State<'_, PocketSyncState>,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    state: bridge::State<'_, PocketSyncState>,
+    hash_cache: bridge::State<'_, HashCacheState>,
     core_id: &str,
     include_alts: bool,
     archive_url: &str,
-    window: tauri::Window,
+    window: bridge::Window,
 ) -> Result<Vec<DataSlotFile>, AppError> {
     debug!("Command: find_required_files");
     let pocket_path = state.0.pocket_path.read().await;
@@ -57,19 +57,19 @@ pub enum ProgressUpdate {
     SetMessage(String, String),
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn install_archive_files(
     files: Vec<DataSlotFile>,
     archive_url: &str,
-    job_id: Option<&str>,
+    job_id: Option<String>,
     turbo: bool,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     window: Window,
 ) -> Result<bool, String> {
     debug!("Command: install_archive_files");
 
     let pocket_path = state.0.pocket_path.read().await;
-    let job_id = job_id.unwrap_or("install_archive_files");
+    let job_id = job_id.as_deref().unwrap_or("install_archive_files");
     let job_handle = state.0.jobs.start_job(job_id).await;
 
     let all_paths: Vec<PathBuf> = files.iter().map(|d| pocket_path.join(&d.path)).collect();

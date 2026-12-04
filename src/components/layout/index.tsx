@@ -12,6 +12,7 @@ import { ErrorBoundary } from "../errorBoundary"
 import { Loader } from "../loader"
 import { AutoBackup } from "../saves/autobackup"
 import { ZipInstall } from "../zipInstall"
+import { ZipDropTarget } from "../zipInstall/dropTarget"
 import "./index.css"
 import { useTranslation } from "react-i18next"
 import { enableGlobalZipInstallAtom } from "../../jotai/atoms"
@@ -53,8 +54,12 @@ const Firmware = React.lazy(() =>
   import("../firmware").then((i) => ({ default: i.Firmware }))
 )
 
-const Plugins = React.lazy(() =>
-  import("../plugins").then((i) => ({ default: i.Plugins }))
+const CoreSources = React.lazy(() =>
+  import("../coreSources").then((i) => ({ default: i.CoreSources }))
+)
+
+const CleanUp = React.lazy(() =>
+  import("../cleanUp").then((i) => ({ default: i.CleanUp }))
 )
 
 export const Layout = () => {
@@ -93,6 +98,7 @@ export const Layout = () => {
   return (
     <div className="layout" ref={layoutRef}>
       {enableGlobalZipInstall && <ZipInstall />}
+      {enableGlobalZipInstall && <ZipDropTarget />}
       <Suspense>
         <AutoBackup />
       </Suspense>
@@ -126,7 +132,8 @@ export const Layout = () => {
               {view === "Platforms" && <Platforms />}
               {view === "Palettes" && <Palettes />}
               {view === "Fetch" && <Fetch />}
-              {view === "Plugins" && <Plugins />}
+              {view === "Core Sources" && <CoreSources />}
+              {view === "Clean Up" && <CleanUp />}
             </div>
           </Suspense>
         </ErrorBoundary>

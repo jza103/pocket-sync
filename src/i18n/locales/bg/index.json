@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "Наличен е нов Pocket фърмуер версия {version}",
     "update_available": "Наличен е ъпдейт! {version}",
     "sponsor_link": "Включи се към {count, number} човека, спонсори чрез GitHub",
@@ -8,7 +8,7 @@
     "close_changelog": "Затвори"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Свържи се към Pocket / SD карта",
     "not_pocket_tip": "Тази папка не изглежда като файловата система на Pocket. SD картата трябва да бъде инициализирана през Pocket поне веднъж."
   },
@@ -260,11 +260,10 @@
     "palettes": "Палитри",
     "games": "Игри",
     "platforms": "Платформи",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Pocket Manager",
     "save_states": "Съхранени състояния",
     "saves": "Запазвания",
     "screenshots": "Скрийншоти",
-    "plugins": "Плъгини",
     "settings": "Настройки"
   },
   "plugins": {

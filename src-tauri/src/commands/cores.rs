@@ -5,46 +5,74 @@ use crate::{
     core_json_files::updaters::UpdatersFile,
 };
 use log::{debug, error};
-use tauri::{Emitter, Window};
+use bridge::{Emitter, Window};
 use tokio::fs::{read_dir, read_to_string};
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn uninstall_core(
     core_name: &str,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<bool, ()> {
     debug!("Command: uninstall_core - {core_name}");
     let pocket_path = state.0.pocket_path.read().await;
 
-    let paths = vec![
+    if core_name.is_empty() || core_name.contains(['/', '\\']) || core_name.contains("..") {
+        error!("Refusing to uninstall suspicious core name {core_name}");
+        return Ok(false);
+    }
+
+    // Read the platforms before the core folder goes, so the core's own
+    // asset folders (BIOS files etc) can be removed too instead of being
+    // left behind on the card.
+    let platform_ids: Vec<String> =
+        std::fs::read_to_string(pocket_path.join("Cores").join(core_name).join("core.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str::<serde_json::Value>(t.trim_start_matches('\u{feff}')).ok())
+            .and_then(|v| {
+                v["core"]["metadata"]["platform_ids"].as_array().map(|ids| {
+                    ids.iter()
+                        .filter_map(|i| i.as_str().map(String::from))
+                        .collect()
+                })
+            })
+            .unwrap_or_default();
+
+    let mut paths = vec![
         pocket_path.join("Cores").join(core_name),
         pocket_path.join("Presets").join(core_name),
         pocket_path.join("Settings").join(core_name),
     ];
+    for platform_id in &platform_ids {
+        if platform_id.is_empty() || platform_id.contains(['/', '\\']) || platform_id.contains("..") {
+            continue;
+        }
+        paths.push(pocket_path.join("Assets").join(platform_id).join(core_name));
+    }
 
     for path in paths {
         if path.exists() && path.is_dir() {
-            tokio::fs::remove_dir_all(path).await.unwrap();
-        } else {
-            error!("Weird, it's gone already");
+            if let Err(e) = tokio::fs::remove_dir_all(&path).await {
+                error!("Failed to remove {}: {e}", path.display());
+                return Ok(false);
+            }
         }
     }
 
     Ok(true)
 }
 
-#[tauri::command]
+#[bridge::command]
 pub async fn list_instance_packageable_cores(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<Vec<String>, ()> {
     debug!("Command: list_instance_packageable_cores");
     let pocket_path = state.0.pocket_path.read().await;
     Ok(instance_packager::find_cores_with_package_json(&pocket_path).unwrap())
 }
 
-#[tauri::command]
+#[bridge::command]
 pub async fn run_packager_for_core(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     core_name: &str,
     window: Window,
 ) -> Result<(), ()> {
@@ -78,9 +106,9 @@ pub async fn run_packager_for_core(
     .unwrap())
 }
 
-#[tauri::command]
+#[bridge::command]
 pub async fn get_all_updaters_files(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<HashMap<String, UpdatersFile>, AppError> {
     debug!("Command: get_all_updaters_files");
 

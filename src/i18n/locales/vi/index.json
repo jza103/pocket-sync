@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "Phiên bản Phần mềm Pocket mới v{version}",
     "update_available": "Có bản cập nhật! {version}",
     "sponsor_link": "Tham gia cùng {count, number} người tài trợ thông qua GitHub",
@@ -8,7 +8,7 @@
     "close_changelog": "Đóng"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Kết nối với Pocket / SD Card",
     "not_pocket_tip": "Nội dung thư mục không giống với hệ thống tập tin của Pocket. Thẻ SD phải được Pocket khởi tạo ít nhất một lần."
   },
@@ -264,11 +264,10 @@
     "palettes": "Palettes",
     "games": "Trò chơi",
     "platforms": "Platforms",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Pocket Manager",
     "save_states": "Lưu Trạng thái",
     "saves": "Lưu",
     "screenshots": "Chụp màn hình",
-    "plugins": "Plugin",
     "settings": "Cài đặt"
   },
   "plugins": {

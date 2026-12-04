@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "Yeni Pocket Firmware versiyonu {version} kullanılabilir",
     "update_available": "Güncellemeler Hazır! {version}",
     "sponsor_link": "GitHub üzerinden sponsorlukta bulunan {count, number} kişiye katılın",
@@ -8,7 +8,7 @@
     "close_changelog": "Kapat"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Pocket / SD Karta bağlan",
     "not_pocket_tip": "Bu dosya Pocket dosya sistemi gibi görünmüyor. SD Kartınızın en az bir kez Pocket ile beraber çalıştırılması gerek."
   },
@@ -246,9 +246,7 @@
     "save": "Kaydet",
     "scale": "Ölçekle"
   },
-  "layout": {
-    "plugins": "Eklentiler"
-  },
+  "layout": {},
   "plugins": {
     "buttons": {
       "add": "Eklenti Ekle",

@@ -6,10 +6,10 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error(transparent)]
-    Extism(#[from] extism::Error),
+    Bridge(#[from] bridge::Error),
 
     #[error(transparent)]
-    Tauri(#[from] tauri::Error),
+    Anyhow(#[from] anyhow::Error),
 
     #[error(transparent)]
     Io(#[from] std::io::Error),

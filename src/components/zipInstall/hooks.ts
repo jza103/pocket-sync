@@ -1,4 +1,4 @@
-import { emit, listen } from "@tauri-apps/api/event"
+import { emit, listen } from "../../host/event"
 import {
   startTransition,
   useCallback,
@@ -8,7 +8,7 @@ import {
 } from "react"
 import { filterKnownBadFiles } from "../../utils/filterFiles"
 import { FileTreeNode, InstallZipEventPayload } from "./types"
-import { message } from "@tauri-apps/plugin-dialog"
+import { message } from "../../host/dialog"
 
 import { keepPlatformDataAtom } from "../../jotai/settings/atoms"
 import { useAtomValue } from "jotai"

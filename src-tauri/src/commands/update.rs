@@ -19,9 +19,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
-use tauri::Emitter;
-use tauri::Listener;
-use tauri::Window;
+use bridge::Emitter;
+use bridge::Listener;
+use bridge::Window;
 use tokio::sync::Semaphore;
 use tokio::sync::mpsc;
 
@@ -148,16 +148,18 @@ struct CoreDownloadTicket {
     download_type: CoreDownloadType,
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn install_and_update_cores(
-    state: tauri::State<'_, PocketSyncState>,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    state: bridge::State<'_, PocketSyncState>,
+    hash_cache: bridge::State<'_, HashCacheState>,
     window: Window,
-    update_list: Vec<&str>,
-    install_list: Vec<&str>,
+    update_list: Vec<String>,
+    install_list: Vec<String>,
     options: UpdateOptions,
 ) -> Result<(), AppError> {
     debug!("Command: install_and_update_cores");
+    let update_list: Vec<&str> = update_list.iter().map(|s| s.as_str()).collect();
+    let install_list: Vec<&str> = install_list.iter().map(|s| s.as_str()).collect();
     let client = Client::new();
     let start_time = std::time::Instant::now();
     let pocket_path = state.0.pocket_path.read().await;

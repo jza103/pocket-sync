@@ -3,7 +3,7 @@ import {
   exists,
   readTextFile,
   writeTextFile,
-} from "@tauri-apps/plugin-fs"
+} from "../host/fs"
 import { unwrap, useAtomCallback } from "jotai/utils"
 import { atomFamily } from "jotai-family"
 import deepEqual from "fast-deep-equal/es6"
@@ -16,7 +16,7 @@ import {
   useAtomValue,
 } from "jotai"
 import { startTransition, use, useCallback, useEffect, useState } from "react"
-import { warn } from "@tauri-apps/plugin-log"
+import { warn } from "../host/log"
 
 export const atomFamilyDeepEqual: typeof atomFamily = (initAtom, areEqual) =>
   atomFamily(initAtom, areEqual ?? deepEqual)

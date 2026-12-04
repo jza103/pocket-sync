@@ -10,7 +10,7 @@ use log::error;
 use serde::{Deserialize, Serialize};
 use serde_with::{DisplayFromStr, serde_as};
 use std::{cmp, path::PathBuf, sync::Arc};
-use tauri::Emitter;
+use bridge::Emitter;
 use tokio::sync::RwLock;
 
 use crate::{
@@ -147,7 +147,7 @@ pub async fn required_files_for_core(
     pocket_path: &PathBuf,
     include_alts: bool,
     archive_url: &str,
-    window: tauri::Window,
+    window: bridge::Window,
     hash_cache: Arc<RwLock<HashCache>>,
 ) -> Result<Vec<DataSlotFile>> {
     let core_details: CoreDetails =

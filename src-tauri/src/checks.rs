@@ -2,7 +2,7 @@ use log::info;
 use notify::{Config, RecommendedWatcher, RecursiveMode, Watcher};
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, time::Duration};
-use tauri::{Emitter, WebviewWindow};
+use bridge::{Emitter, WebviewWindow};
 
 #[derive(Serialize, Deserialize, Clone)]
 struct FSEventPayload {

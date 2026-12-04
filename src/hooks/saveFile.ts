@@ -1,4 +1,4 @@
-import { save } from "@tauri-apps/plugin-dialog"
+import { save } from "../host/dialog"
 import { useCallback } from "react"
 import { invokeSaveFile } from "../utils/invokes"
 

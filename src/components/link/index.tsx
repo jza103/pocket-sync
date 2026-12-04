@@ -1,5 +1,5 @@
 import { ComponentPropsWithoutRef, ReactNode } from "react"
-import { open } from "@tauri-apps/plugin-shell"
+import { open } from "../../host/opener"
 
 import "./index.css"
 

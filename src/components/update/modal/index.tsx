@@ -1,4 +1,4 @@
-import { emit, listen } from "@tauri-apps/api/event"
+import { emit, listen } from "../../../host/event"
 import { Activity, Suspense, useCallback, useEffect, useState } from "react"
 import { Modal } from "../../modal"
 import { useTranslation } from "react-i18next"
@@ -9,10 +9,7 @@ import {
   PhaseThreeArgs,
 } from "../shared"
 import prettyBytes from "pretty-bytes"
-import { confirm } from "@tauri-apps/plugin-dialog"
-import { Canvas } from "@react-three/fiber"
-import { UpdateThreeScene } from "./threeScene"
-import { useScaledDpr } from "../../three/pocket"
+import { confirm } from "../../../host/dialog"
 import { UpdateFinishedReport } from "./finishedReport"
 import { useUpdateEventManager } from "./hooks"
 import { useAtomValue } from "jotai"
@@ -26,7 +23,6 @@ type UpdateModalProps = {
 export const UpdateModal = ({ onClose }: UpdateModalProps) => {
   const { t } = useTranslation("update")
   const updateState = useUpdateEventManager()
-  const dpr = useScaledDpr()
 
   return (
     <Modal>
@@ -104,54 +100,6 @@ export const UpdateModal = ({ onClose }: UpdateModalProps) => {
               <UpdateFinishedReport {...updateState.currentEvent} />
             )}
           </div>
-        </Activity>
-        <Activity
-          mode={
-            updateState.phases.one === "in_progress" ||
-            updateState.phases.three === "in_progress"
-              ? "visible"
-              : "hidden"
-          }
-        >
-          <Canvas
-            className="update__core-3d-scene"
-            camera={{ fov: 10, position: [0, 0, 50] }}
-            dpr={dpr}
-          >
-            <UpdateThreeScene
-              progress={
-                updateState.phases.three === "in_progress" &&
-                updateState.currentEvent?.type ===
-                  "PhaseThreeDownloadProgressEvent"
-                  ? updateState.currentEvent.download_progress
-                  : undefined
-              }
-              coreName={
-                updateState.phases.three === "in_progress" &&
-                updateState.currentEvent?.type ===
-                  "PhaseThreeDownloadProgressEvent"
-                  ? updateState.currentEvent.core_name
-                  : undefined
-              }
-              loadingModel={
-                updateState.phases.three === "in_progress" &&
-                updateState.currentEvent?.type ===
-                  "PhaseThreeDownloadProgressEvent"
-                  ? (updateState.currentEvent.file_name.endsWith(".rom") &&
-                      "Arcade") ||
-                    ((updateState.currentEvent.file_name.endsWith(".iso") ||
-                      updateState.currentEvent.file_name
-                        .toLowerCase()
-                        .endsWith(".pak") ||
-                      updateState.currentEvent.file_name
-                        .toLowerCase()
-                        .endsWith(".wad")) &&
-                      "Disk") ||
-                    "Chip"
-                  : undefined
-              }
-            />
-          </Canvas>
         </Activity>
       </div>
       <div className="update__modal-progress">

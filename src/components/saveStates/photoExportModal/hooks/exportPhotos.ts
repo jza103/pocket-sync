@@ -1,8 +1,8 @@
-import { open } from "@tauri-apps/plugin-dialog"
+import { open } from "../../../../host/dialog"
 
 import { PhotoExportImageSelectorFamily } from "../../../../jotai/saveStates/selectors"
 import { invokeSaveFile } from "../../../../utils/invokes"
-import { open as openFolder } from "@tauri-apps/plugin-shell"
+import { open as openFolder } from "../../../../host/opener"
 import { useAtomCallback } from "jotai/utils"
 import { useCallback } from "react"
 

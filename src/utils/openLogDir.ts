@@ -1,5 +1,5 @@
 import { openFolder } from "./openFolder"
-import { appLogDir } from "@tauri-apps/api/path"
+import { appLogDir } from "../host/path"
 
 export const openLogDir = async () => {
   try {

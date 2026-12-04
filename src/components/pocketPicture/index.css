@@ -1,0 +1,33 @@
+.pocket-picture {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 16px;
+
+  & svg {
+    height: min(45vh, 360px);
+    width: auto;
+  }
+}
+
+.pocket-picture__body {
+  fill: #1b1b1b;
+  stroke: #3a3a3a;
+  stroke-width: 2;
+}
+
+.pocket-picture__glass {
+  fill: #050505;
+}
+
+.pocket-picture__screen {
+  fill: #2a3a2e;
+}
+
+.pocket-picture__button,
+.pocket-picture__dpad,
+.pocket-picture__small {
+  fill: #3c3c3c;
+}

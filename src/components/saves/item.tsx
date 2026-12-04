@@ -1,4 +1,4 @@
-import { confirm } from "@tauri-apps/plugin-dialog"
+import { confirm } from "../../host/dialog"
 import { useCallback } from "react"
 
 import { BackupZipsSelectorFamily } from "../../jotai/saves/selectors"

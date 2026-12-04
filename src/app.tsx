@@ -2,7 +2,7 @@ import "./font.css"
 import "./app.css"
 import { pocketPathAtom, reconnectWhenOpenedAtom } from "./jotai/atoms"
 import { Layout } from "./components/layout"
-import React, {
+import {
   Suspense,
   useCallback,
   useEffect,
@@ -14,15 +14,11 @@ import { Tip } from "./components/tip"
 import { NewsFeed } from "./components/newsFeed"
 import { currentViewAtom } from "./jotai/view/atoms"
 import { useTranslation } from "react-i18next"
-import { ColourContextProviderRandomised } from "./components/three/colourContext"
+import { PocketPicture } from "./components/pocketPicture"
+import { hostEnv } from "./host/transport"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useAtomFnSet } from "./utils/jotai"
-import { ErrorBoundary } from "./components/errorBoundary"
 import { refreshAllFSWatchers } from "./jotai/fileSystem/atoms"
-
-const Pocket = React.lazy(() =>
-  import("./components/three/pocket").then((m) => ({ default: m.Pocket }))
-)
 
 export const App = () => {
   const [pocketPath, setPocketPath] = useAtom(pocketPathAtom)
@@ -38,8 +34,14 @@ export const App = () => {
     if (reconnectRef.current) return
     reconnectRef.current = true
 
-    if (reconnectWhenOpened.enable && reconnectWhenOpened.path) {
-      invokeOpenPocketFolder(reconnectWhenOpened.path).then((result) => {
+    // When the app sits on a Pocket card, open that card straight away.
+    const startupPocket = hostEnv().startupPocket
+    const autoPath =
+      startupPocket ??
+      (reconnectWhenOpened.enable ? reconnectWhenOpened.path : null)
+
+    if (autoPath) {
+      invokeOpenPocketFolder(autoPath).then((result) => {
         if (result) {
           setView({ view: "Pocket Sync", selected: null })
           setPocketPath(result)
@@ -78,13 +80,7 @@ export const App = () => {
     <div className="container">
       <h1>{t("app_name")}</h1>
 
-      <ErrorBoundary>
-        <Suspense fallback={<div style={{ flexGrow: 1 }}></div>}>
-          <ColourContextProviderRandomised changeInterval={15000}>
-            <Pocket move="spin" />
-          </ColourContextProviderRandomised>
-        </Suspense>
-      </ErrorBoundary>
+      <PocketPicture />
 
       {attempts > 0 && <Tip>{t("not_pocket_tip")}</Tip>}
 
