@@ -77,7 +77,7 @@ pub async fn start_zip_task(window: WebviewWindow) -> () {
     loop {
         match zip_start_rx.recv().await {
             Some(ZipStartAction::FileDrop(paths)) => {
-                let pocket_path = state.0.pocket_path.read().await;
+                let pocket_path = state.0.pocket_path.read().await.clone();
                 if !pocket_path.exists() || paths.len() != 1 {
                     continue;
                 }
@@ -112,7 +112,7 @@ pub async fn start_zip_task(window: WebviewWindow) -> () {
                 }
             }
             Some(ZipStartAction::InstallCore(install)) => {
-                let pocket_path = state.0.pocket_path.read().await;
+                let pocket_path = state.0.pocket_path.read().await.clone();
                 let client = reqwest::Client::new();
                 let mut request = client.get(&install.zip_url);
                 if let Some(github_token) = install.github_token {

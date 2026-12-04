@@ -145,6 +145,11 @@ pub async fn remove_custom_source(
     Ok(sources)
 }
 
+/// Overridable so the GitHub lookup can be tested against a local server.
+fn github_api_base() -> String {
+    std::env::var("POCKET_MANAGER_GITHUB_API").unwrap_or_else(|_| "https://api.github.com".into())
+}
+
 fn client() -> reqwest::Client {
     reqwest::Client::builder()
         .user_agent("pocket-manager")
@@ -154,17 +159,39 @@ fn client() -> reqwest::Client {
 
 /// Resolves every custom source into Library-shaped core and platform
 /// entries. Failures are reported per source instead of failing the lot.
+type Resolved = (Vec<Value>, Vec<Value>);
+
+/// The UI refreshes the core list every few minutes; GitHub only allows 60
+/// unauthenticated API calls an hour, so remember results for a while.
+static RESOLVE_CACHE: once_cell::sync::Lazy<
+    std::sync::Mutex<std::collections::HashMap<String, (std::time::Instant, Resolved)>>,
+> = once_cell::sync::Lazy::new(Default::default);
+const RESOLVE_TTL: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+
 #[bridge::command]
 pub async fn resolve_custom_sources(
     github_token: Option<String>,
+    force: Option<bool>,
     info: bridge::State<'_, HostInfo>,
 ) -> Result<ResolvedSources, String> {
+    let force = force.unwrap_or(false);
     let sources = read_sources(&info);
     let cache_dir = info.data_dir.join("cache").join("sources");
     let _ = tokio::fs::create_dir_all(&cache_dir).await;
     let mut out = ResolvedSources::default();
 
     for source in sources {
+        let cache_key = format!("{:?}:{}:{}", source.kind, source.value, source.prerelease);
+        if !force {
+            let cached = RESOLVE_CACHE.lock().unwrap().get(&cache_key).and_then(|(at, r)| {
+                (at.elapsed() < RESOLVE_TTL).then(|| r.clone())
+            });
+            if let Some((cores, platforms)) = cached {
+                out.cores.extend(cores);
+                out.platforms.extend(platforms);
+                continue;
+            }
+        }
         let result = match source.kind {
             SourceKind::Github => {
                 resolve_github(&source, github_token.as_deref(), &cache_dir).await
@@ -173,6 +200,10 @@ pub async fn resolve_custom_sources(
         };
         match result {
             Ok((cores, platforms)) => {
+                RESOLVE_CACHE.lock().unwrap().insert(
+                    cache_key,
+                    (std::time::Instant::now(), (cores.clone(), platforms.clone())),
+                );
                 out.cores.extend(cores);
                 out.platforms.extend(platforms);
             }
@@ -242,7 +273,7 @@ async fn resolve_github(
 ) -> Result<(Vec<Value>, Vec<Value>), String> {
     let (owner, repo) = parse_github_repo(&source.value).ok_or("bad repository name")?;
     let mut req = client()
-        .get(format!("https://api.github.com/repos/{owner}/{repo}/releases?per_page=20"))
+        .get(format!("{}/repos/{owner}/{repo}/releases?per_page=20", github_api_base()))
         .header("Accept", "application/vnd.github+json");
     if let Some(t) = token.filter(|t| !t.is_empty()) {
         req = req.header("Authorization", format!("Bearer {t}"));

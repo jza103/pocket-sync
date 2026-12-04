@@ -121,3 +121,16 @@ input,
 button {
   outline: none;
 }
+
+.connection-lost {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 85%);
+  color: white;
+  text-align: center;
+  z-index: 1000;
+  padding: 16px;
+}

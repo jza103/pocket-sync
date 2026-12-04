@@ -1,6 +1,6 @@
 import { CoreInfoJSON, DataJSON } from "../types"
 import { renderBinImage } from "../utils/renderBinImage"
-import { getVersion } from "@tauri-apps/api/app"
+import { getVersion } from "../host/app"
 import {
   invokeFileExists,
   invokeFindCleanableFiles,
@@ -11,14 +11,13 @@ import {
 } from "../utils/invokes"
 import { AUTHOUR_IMAGE } from "../values"
 import { readJSONFile } from "../utils/readJSONFile"
-import { path } from "@tauri-apps/api"
+import { path } from "../host/path"
 import { fsWatchAtomFamily } from "./fileSystem/atoms"
-import { getCurrentWindow, Window } from "@tauri-apps/api/window"
 import { Atom, atom } from "jotai"
 import { atomWithRefresh } from "jotai/utils"
 import { atomFamily } from "jotai-family"
 import { atomFamilyDeepEqual, keepPreviousOrSuspend } from "../utils/jotai"
-import { appCacheDir } from "@tauri-apps/api/path"
+import { appCacheDir } from "../host/path"
 import prettyBytes from "pretty-bytes"
 import { pocketPathAtom } from "./atoms"
 import deepEqual from "fast-deep-equal/es6"
@@ -174,10 +173,6 @@ export const CleanableFilesSelectorFamily = atomFamily<
 )
 
 export const homeDirSelector = atom<Promise<string>>(async () => path.homeDir())
-
-export const mainWindowSelector = atom<Promise<Window>>(
-  async () => await getCurrentWindow()
-)
 
 export const cacheDirSizeSelector = atomWithRefresh<Promise<string>>(
   async () => {

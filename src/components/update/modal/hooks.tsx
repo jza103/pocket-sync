@@ -1,6 +1,6 @@
 // useUpdateManager.ts
 import { useEffect, useReducer } from "react"
-import { listen } from "@tauri-apps/api/event"
+import { listen } from "../../../host/event"
 import prettyBytes from "pretty-bytes"
 import { PhaseThreeArgs, UpdateEvent } from "../shared"
 

@@ -55,7 +55,6 @@ import { useSmoothedAtomValue } from "../../../utils/jotai"
 import { aiCheckAtom } from "../../../jotai/cores/atoms"
 import { AIReport } from "./aiReport"
 import { PocketSyncConfigSelector } from "../../../jotai/config/selectors"
-import { PluginMiniItem } from "../../plugins/miniItem"
 
 type CoreInfoProps = {
   coreName: string
@@ -93,10 +92,6 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
 
   const updatersInfo = useAtomValue(CoreUpdatersJSONSelectorFamily(coreName))
 
-  const pluginsList = useMemo(
-    () => updatersInfo?.plugins ?? [],
-    [inventoryItem]
-  )
 
   const showAIReport = config.hide_ai_score !== true && coreAIScore > 0
 
@@ -309,21 +304,6 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
             </div>
           </Suspense>
         </div>
-        {pluginsList.length > 0 && (
-          <div className="core-info__info-row">
-            <strong>
-              {t("plugins")}
-              {":"}
-            </strong>
-            <Suspense>
-              <div className="core-info__plugins">
-                {pluginsList.map((url) => (
-                  <PluginMiniItem key={url} url={url} />
-                ))}
-              </div>
-            </Suspense>
-          </div>
-        )}
         <div className="core-info__info-row core-info__info-row--stretch">
           <button
             style={{ backgroundColor: "var(--light-colour)" }}

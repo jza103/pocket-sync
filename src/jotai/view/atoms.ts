@@ -12,7 +12,8 @@ export const VIEWS_LIST = [
   "Palettes",
   "Firmware",
   "Fetch",
-  "Plugins",
+  "Core Sources",
+  "Clean Up",
   "Settings",
 ] as const
 

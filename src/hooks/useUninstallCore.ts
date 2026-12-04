@@ -1,5 +1,5 @@
 import { useCallback } from "react"
-import { ask } from "@tauri-apps/plugin-dialog"
+import { ask } from "../host/dialog"
 import { invokeUninstallCore } from "../utils/invokes"
 import { useTranslation } from "react-i18next"
 

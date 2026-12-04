@@ -1,48 +1,30 @@
-import { OrbitControls } from "@react-three/drei"
-import React, {
-  ReactElement,
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
-import { Texture } from "three"
+import { ReactElement, Suspense, useMemo, useState } from "react"
 import {
   ListPresetInputsSelectorFamily,
   PresetInputSelectorFamily,
 } from "../../../../jotai/input/selectors"
-import { PlatformImageSelectorFamily } from "../../../../jotai/platforms/selectors"
 import { InputKey } from "../../../../types"
 import { Modal } from "../../../modal"
-import { LabeledLine } from "../../../three/labeledLine"
 import { useTranslation } from "react-i18next"
-import { ColourContextProviderFromConfig } from "../../../three/colourContext"
-import * as THREE from "three"
 import { useAtomValue } from "jotai"
-import { CoreLogoScreen } from "../../../three/coreLogoScreen"
-import { StaticScreen } from "../../../three/staticScreen"
 
-const Pocket = React.lazy(() =>
-  import("../../../three/pocket").then((m) => ({ default: m.Pocket }))
-)
-
-const KEY_LINES: {
-  [k in InputKey]: { start: THREE.Vector3Tuple; end: THREE.Vector3Tuple }
-} = {
-  pad_btn_a: { start: [5.25, -6.35, 1.75], end: [15, -5, 10] },
-  pad_btn_b: { start: [3.25, -7.75, 1.75], end: [12, -8, 10] },
-  pad_btn_x: { start: [3.75, -4.5, 1.75], end: [12, -2, 10] },
-  pad_btn_y: { start: [1.55, -5.5, 1.75], end: [-15, 0, 10] },
-  pad_trig_l: { start: [-7.5, 5, -2.5], end: [-15, 8, 0] },
-  pad_trig_r: { start: [9, 2, -2.5], end: [15, 5, 0] },
-  pad_btn_start: { start: [-0.25, -12, 1.5], end: [8, -11, 10] },
-  pad_btn_select: { start: [-4, -11.5, 1.5], end: [-8, -10, 10] },
+// The 3D Pocket that used to show these has been replaced by a plain list.
+const KEY_LABELS: { [k in InputKey]: string } = {
+  pad_btn_a: "A",
+  pad_btn_b: "B",
+  pad_btn_x: "X",
+  pad_btn_y: "Y",
+  pad_trig_l: "L",
+  pad_trig_r: "R",
+  pad_btn_start: "Start",
+  pad_btn_select: "Select",
 }
+
+const KEY_ORDER = Object.keys(KEY_LABELS) as InputKey[]
 
 export const CoreInputs = ({
   coreName,
   onClose,
-  platformId = "",
 }: {
   coreName: string
   onClose: () => void
@@ -56,7 +38,7 @@ export const CoreInputs = ({
     <Modal>
       {presetInputList.length > 0 && (
         <select
-          style={{ fontSize: "2rem" }}
+          style={{ fontSize: "1.5rem" }}
           onChange={({ target }) => setChosenInput(target.value)}
           value={chosenInput}
         >
@@ -68,40 +50,26 @@ export const CoreInputs = ({
           ))}
         </select>
       )}
-      <ColourContextProviderFromConfig>
-        <Suspense fallback={<div>{"Suspending?"}</div>}>
-          <Pocket
-            screenMaterial={
-              <Suspense fallback={<StaticScreen />}>
-                <CoreLogoScreen coreName={coreName} />
-              </Suspense>
-            }
-          >
-            <OrbitControls
-              maxDistance={42}
-              minDistance={42}
-              enablePan={false}
-            />
-
-            <Suspense fallback={null}>
-              <GetInputFile coreName={coreName} filePath={chosenInput}>
-                {(inputMappings) => (
-                  <>
-                    {inputMappings.map((mapping) => (
-                      <LabeledLine
-                        key={mapping.key}
-                        {...KEY_LINES[mapping.key]}
-                      >
-                        {mapping.name}
-                      </LabeledLine>
-                    ))}
-                  </>
-                )}
-              </GetInputFile>
-            </Suspense>
-          </Pocket>
-        </Suspense>
-      </ColourContextProviderFromConfig>
+      <Suspense fallback={null}>
+        <GetInputFile coreName={coreName} filePath={chosenInput}>
+          {(inputMappings) => (
+            <table className="core-inputs__table">
+              <tbody>
+                {[...inputMappings]
+                  .sort(
+                    (a, b) => KEY_ORDER.indexOf(a.key) - KEY_ORDER.indexOf(b.key)
+                  )
+                  .map((mapping) => (
+                    <tr key={mapping.key}>
+                      <th>{KEY_LABELS[mapping.key] ?? mapping.key}</th>
+                      <td>{mapping.name}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          )}
+        </GetInputFile>
+      </Suspense>
 
       <button onClick={onClose}>{t("modal.close")}</button>
     </Modal>

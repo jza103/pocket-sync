@@ -12,8 +12,8 @@ import { Progress } from "../progress"
 import "./index.css"
 import { useTranslation } from "react-i18next"
 import { useEffect } from "react"
-import { emit, listen } from "@tauri-apps/api/event"
-import { confirm as TauriConfirm } from "@tauri-apps/plugin-dialog"
+import { emit, listen } from "../../host/event"
+import { confirm as TauriConfirm } from "../../host/dialog"
 import { GroupedFiles } from "./groupedFiles"
 
 export const ZipInstall = () => {

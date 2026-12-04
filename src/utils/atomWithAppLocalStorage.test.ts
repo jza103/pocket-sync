@@ -1,68 +1,38 @@
-// @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks"
-import { BaseDirectory } from "@tauri-apps/api/path"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createStore } from "jotai"
 import { atomWithAppLocalStorage } from "./jotai"
+import { mockInvoke } from "../host/transport"
 
 const FILE_NAME = "test-atom"
-const FILE_PATH = `${FILE_NAME}.json`
-const OPTIONS = { baseDir: BaseDirectory.AppLocalData }
+const STORED_NAME = `${FILE_NAME}.json`
 
-type Call = {
-  cmd: string
-  args: unknown
-  options?: { headers?: Record<string, string> }
-}
+type Call = { cmd: string; args: Record<string, unknown> }
 
 let calls: Call[]
-let fileExists = false
-let fileContent = ""
+let fileContent: string | null
 
 const callsFor = (cmd: string) => calls.filter((call) => call.cmd === cmd)
 
 beforeEach(() => {
   calls = []
-  fileExists = false
-  fileContent = ""
+  fileContent = null
 
-  mockIPC((cmd) => {
+  mockInvoke((cmd, args) => {
+    calls.push({ cmd, args })
     switch (cmd) {
-      case "plugin:fs|exists":
-        return fileExists
-      case "plugin:fs|read_text_file":
-        return new TextEncoder().encode(fileContent)
-      case "plugin:fs|write_text_file":
-      case "plugin:log|log":
-        return undefined
+      case "app_storage_read":
+        return fileContent
+      case "app_storage_write":
+        return null
       default:
-        throw new Error(`Unexpected IPC call: ${cmd}`)
+        throw new Error(`Unexpected call: ${cmd}`)
     }
   })
-
-  // the official mock handler drops `invoke`'s third argument, which is
-  // where `write_text_file` passes the path and options - capture it
-  const internals = (
-    window as {
-      __TAURI_INTERNALS__?: {
-        invoke: (
-          cmd: string,
-          args: unknown,
-          options?: Call["options"]
-        ) => unknown
-      }
-    }
-  ).__TAURI_INTERNALS__
-  if (!internals) throw new Error("expected mockIPC to install internals")
-  const delegate = internals.invoke
-  internals.invoke = (cmd, args, options) => {
-    calls.push({ cmd, args, options })
-    return delegate(cmd, args, options)
-  }
 })
 
 afterEach(() => {
-  clearMocks()
+  mockInvoke(null)
+  vi.restoreAllMocks()
 })
 
 describe("atomWithAppLocalStorage", () => {
@@ -71,42 +41,27 @@ describe("atomWithAppLocalStorage", () => {
     const store = createStore()
 
     expect(await store.get(target)).toEqual({ enabled: false })
-
-    expect(callsFor("plugin:fs|exists")).toEqual([
-      {
-        cmd: "plugin:fs|exists",
-        args: { path: FILE_PATH, options: OPTIONS },
-        options: undefined,
-      },
+    expect(callsFor("app_storage_read")).toEqual([
+      { cmd: "app_storage_read", args: { name: STORED_NAME } },
     ])
-    expect(callsFor("plugin:fs|read_text_file")).toHaveLength(0)
   })
 
   it("returns the file contents when the file exists", async () => {
-    fileExists = true
     fileContent = JSON.stringify({ enabled: true })
     const target = atomWithAppLocalStorage(FILE_NAME, { enabled: false })
     const store = createStore()
 
     expect(await store.get(target)).toEqual({ enabled: true })
-
-    expect(callsFor("plugin:fs|read_text_file")).toEqual([
-      {
-        cmd: "plugin:fs|read_text_file",
-        args: { path: FILE_PATH, options: OPTIONS },
-        options: undefined,
-      },
-    ])
   })
 
   it("falls back to the initial value and warns when the file contents are invalid JSON", async () => {
-    fileExists = true
     fileContent = "not valid json {"
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     const target = atomWithAppLocalStorage(FILE_NAME, { enabled: false })
     const store = createStore()
 
     expect(await store.get(target)).toEqual({ enabled: false })
-    expect(callsFor("plugin:log|log")).toHaveLength(1)
+    expect(warn).toHaveBeenCalledTimes(1)
   })
 
   it("writes pretty-printed JSON and serves later reads from memory", async () => {
@@ -117,20 +72,18 @@ describe("atomWithAppLocalStorage", () => {
 
     await store.set(target, { enabled: true })
 
-    const [write] = callsFor("plugin:fs|write_text_file")
-    expect(new TextDecoder().decode(write.args as Uint8Array)).toBe(
-      JSON.stringify({ enabled: true }, null, 2)
-    )
-    expect(write.options).toEqual({
-      headers: {
-        path: encodeURIComponent(FILE_PATH),
-        options: JSON.stringify(OPTIONS),
+    expect(callsFor("app_storage_write")).toEqual([
+      {
+        cmd: "app_storage_write",
+        args: {
+          name: STORED_NAME,
+          contents: JSON.stringify({ enabled: true }, null, 2),
+        },
       },
-    })
+    ])
 
     // reads after the write come from memory, not the file system
     expect(await store.get(target)).toEqual({ enabled: true })
-    expect(callsFor("plugin:fs|exists")).toHaveLength(0)
-    expect(callsFor("plugin:fs|read_text_file")).toHaveLength(0)
+    expect(callsFor("app_storage_read")).toHaveLength(0)
   })
 })

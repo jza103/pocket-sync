@@ -1,3 +1,28 @@
+# Pocket Manager
+
+A portable manager for the Analogue Pocket's SD card, forked from [Pocket Sync](https://github.com/neil-morrison44/pocket-sync).
+
+- **Nothing to install.** One `PocketManager.exe` that opens its window in Edge. No installer, no WebView2, no .NET, no admin rights. Works in Windows Sandbox.
+- **Lives on the card.** Put the `PocketManager` folder at the root of the SD card and it opens that card automatically. Settings, logs and cache stay in `PocketManager\data`, so deleting the folder removes the app.
+- **Your own core sources.** Add a GitHub repo (`owner/repo`) or a feed URL under *Core Sources*; its cores show up next to the openFPGA Library ones.
+- **Card clean-up.** *Clean Up* reads which cores are really on the card and lists leftovers from removed cores (settings, presets, core files, unused platforms, empty folders), with a backup option. Games and saves are never selected unless you tick them.
+- Uninstalling a core now also removes its own `Assets/<platform>/<core>` folder.
+
+Get the latest build from the *Build Pocket Manager* GitHub Actions run (artifact `PocketManager-windows`) or a release. See [docs/pocket-manager/README.txt](docs/pocket-manager/README.txt) for how to use it.
+
+### Building
+
+```
+npm ci
+npm run exe        # builds the UI, then src-tauri/target/release/PocketManager(.exe)
+```
+
+For development, `npm run build && npm run serve` and open the printed URL, or run `npm run dev` alongside it and open `http://localhost:1420/#token=<token>`.
+
+---
+
+The original Pocket Sync README follows.
+
 # pocket-sync
 
 > "And fan-created apps let you load up a microSD card quickly and effortlessly."

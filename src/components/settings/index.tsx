@@ -10,14 +10,13 @@ import { reconnectWhenOpenedAtom } from "../../jotai/atoms"
 import { invokeClearFileCache } from "../../utils/invokes"
 import { useTranslation, Trans } from "react-i18next"
 import { Thanks } from "./thanks"
-import { PocketColour } from "../../types"
 import {
   alwaysUseEnglishAtom,
   keepPlatformDataAtom,
   turboDownloadsAtom,
 } from "../../jotai/settings/atoms"
 import { Link } from "../link"
-import { emit } from "@tauri-apps/api/event"
+import { emit } from "../../host/event"
 import { openLogDir } from "../../utils/openLogDir"
 import { HiddenCores } from "./items/hiddenCores"
 import { GithubToken } from "./items/githubToken"
@@ -55,39 +54,6 @@ export const Settings = () => {
   return (
     <div className="settings">
       <div className="settings__items">
-        <div className="settings__row">
-          <h3 className="settings__row-title">{t("3d_pocket.title")}</h3>
-
-          <label className="settings__checkbox">
-            {t("3d_pocket.body_label")}
-            <select
-              value={config.colour}
-              onChange={({ target }) =>
-                updateConfig("colour", target.value as PocketColour)
-              }
-            >
-              <ColoursList />
-            </select>
-          </label>
-
-          <label className="settings__checkbox">
-            {t("3d_pocket.buttons_label")}
-            <select
-              value={config.button_colour ?? "match"}
-              onChange={({ target }) => {
-                if (target.value === "match") {
-                  updateConfig("button_colour", undefined)
-                } else {
-                  updateConfig("button_colour", target.value as PocketColour)
-                }
-              }}
-            >
-              <option value={"match"}>{t("3d_pocket.match_body")}</option>
-              <ColoursList />
-            </select>
-          </label>
-        </div>
-
         <div className="settings__row">
           <h3 className="settings__row-title">{t("archive.title")}</h3>
           <div className="settings__ramble">{t("archive.warning")}</div>
@@ -273,92 +239,6 @@ export const Settings = () => {
 
       <Thanks />
     </div>
-  )
-}
-
-type OptionsListProps = {
-  values: string[]
-  i18nPrefix: string
-}
-
-const OptionsList = ({ values, i18nPrefix }: OptionsListProps) => {
-  const { t } = useTranslation("settings")
-  return values.map((value) => (
-    <option key={value} value={value}>
-      {t(`${i18nPrefix}.${value}`)}
-    </option>
-  ))
-}
-
-const ColoursList = () => {
-  const { t } = useTranslation("settings")
-
-  return (
-    <>
-      <OptionsList
-        values={["black", "white", "glow"]}
-        i18nPrefix="3d_pocket.colours"
-      />
-      <optgroup label={t("3d_pocket.transparent_label")}>
-        <OptionsList
-          values={[
-            "trans_clear",
-            "trans_smoke",
-            "trans_blue",
-            "trans_green",
-            "trans_orange",
-            "trans_purple",
-            "trans_red",
-          ]}
-          i18nPrefix="3d_pocket.colours"
-        />
-      </optgroup>
-      <optgroup label={t("3d_pocket.classic_label")}>
-        <OptionsList
-          values={[
-            "indigo",
-            "red",
-            "green",
-            "blue",
-            "yellow",
-            "pink",
-            "orange",
-            "silver",
-          ]}
-          i18nPrefix="3d_pocket.colours"
-        />
-      </optgroup>
-      <optgroup label={t("3d_pocket.aluminium_label")}>
-        <OptionsList
-          values={[
-            "aluminium_natural",
-            "aluminium_noir",
-            "aluminium_black",
-            "aluminium_indigo",
-          ]}
-          i18nPrefix="3d_pocket.colours"
-        />
-      </optgroup>
-      <optgroup label={t("3d_pocket.gbc_label")}>
-        <OptionsList
-          values={[
-            "gbc_kiwi",
-            "gbc_dandelion",
-            "gbc_teal",
-            "gbc_grape",
-            "gbc_berry",
-            "gbc_gold",
-          ]}
-          i18nPrefix="3d_pocket.colours"
-        />
-      </optgroup>
-      <optgroup label={t("3d_pocket.supreme_label")}>
-        <OptionsList
-          values={["supreme_red", "supreme_gold"]}
-          i18nPrefix="3d_pocket.colours"
-        />
-      </optgroup>
-    </>
   )
 }
 

@@ -49,6 +49,9 @@ export const GithubReleasesSelectorFamily = atomFamilyDeepEqual<
     }
 
     const releases = (await response.json()) as GithubRelease[]
+    // GitHub answers errors (rate limits, missing repos) with an object; a
+    // missing release list shouldn't take the whole page down.
+    if (!Array.isArray(releases)) return []
 
     const sortedReleases = [...releases].sort((a, b) => {
       const aDate = new Date(a.published_at)

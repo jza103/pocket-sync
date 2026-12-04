@@ -170,6 +170,7 @@ pub fn scan(root: &Path, skip: &[PathBuf]) -> OrphanScan {
     let mut out = OrphanScan::default();
 
     let mut installed: HashSet<String> = HashSet::new();
+    let mut installed_names: Vec<String> = Vec::new();
     let mut platforms: BTreeSet<String> = BTreeSet::new();
     for core in list_dirs(&root.join("Cores")) {
         if is_hidden(&core) {
@@ -180,6 +181,7 @@ pub fn scan(root: &Path, skip: &[PathBuf]) -> OrphanScan {
             None => out.unreadable_cores.push(core.clone()),
         }
         installed.insert(core.to_lowercase());
+        installed_names.push(core.clone());
     }
     let platform_checks_safe = out.unreadable_cores.is_empty();
     let core_installed = |id: &str| installed.contains(&id.to_lowercase());
@@ -311,9 +313,7 @@ pub fn scan(root: &Path, skip: &[PathBuf]) -> OrphanScan {
         !skip.iter().any(|s| full.starts_with(s))
     });
 
-    let mut cores: Vec<String> = installed.into_iter().collect();
-    cores.sort();
-    out.installed_cores = cores;
+    out.installed_cores = installed_names;
     out.platforms_in_use = platforms.into_iter().collect();
     out
 }

@@ -220,3 +220,19 @@
     transform: scale(0.95);
   }
 }
+
+.core-inputs__table {
+  font-size: 1.3rem;
+  margin: 20px auto;
+  border-collapse: collapse;
+
+  & th {
+    text-align: right;
+    padding: 6px 16px;
+    min-width: 80px;
+  }
+
+  & td {
+    padding: 6px 16px;
+  }
+}

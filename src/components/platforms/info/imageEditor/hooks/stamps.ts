@@ -1,5 +1,5 @@
-import { open, OpenDialogOptions } from "@tauri-apps/plugin-dialog"
-import { readFile } from "@tauri-apps/plugin-fs"
+import { open, OpenDialogOptions } from "../../../../../host/dialog"
+import { readFile } from "../../../../../host/fs"
 import { Dispatch, RefObject, SetStateAction, useCallback } from "react"
 import { useEffect } from "react"
 import { ImageInfo } from "../types"

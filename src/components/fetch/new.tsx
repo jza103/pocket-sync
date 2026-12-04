@@ -1,7 +1,7 @@
 import { Modal } from "../modal"
 import { ReactNode, Suspense, useCallback, useMemo, useState } from "react"
 import { FetchType } from "../../types"
-import { open } from "@tauri-apps/plugin-dialog"
+import { open } from "../../host/dialog"
 import { pocketPathAtom } from "../../jotai/atoms"
 import { homeDirSelector } from "../../jotai/selectors"
 import { useUpdateConfig } from "../settings/hooks/useUpdateConfig"

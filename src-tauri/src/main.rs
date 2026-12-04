@@ -267,6 +267,8 @@ fn main() {
     let app_dir = host::app_dir();
     let data_dir = app_dir.join("data");
     let _ = std::fs::create_dir_all(&data_dir);
+    // Zips dropped onto the window from a previous run.
+    let _ = std::fs::remove_dir_all(data_dir.join("uploads"));
     host::init_logging(&data_dir);
     log_panics::init();
 

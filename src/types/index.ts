@@ -149,6 +149,8 @@ export type InventoryJSON = {
 
 export type InventoryItem = {
   id: string
+  /** Set when the core comes from a source the user added. */
+  source?: { kind: "github" | "feed"; value: string }
   repository: {
     platform: "github" | string
     owner: string

@@ -1,10 +1,10 @@
 import { atom } from "jotai"
 import { atomFamily } from "jotai-family"
-import { listen } from "@tauri-apps/api/event"
+import { listen } from "../../host/event"
 import { getDefaultStore } from "jotai"
 import { splitAsPath } from "../../utils/splitAsPath"
 import { FSEvent } from "../../types"
-import { sep } from "@tauri-apps/api/path"
+import { sep } from "../../host/path"
 
 const fsWatchAtoms = atomFamily((path: string) => atom(Date.now()))
 

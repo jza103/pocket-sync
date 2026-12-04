@@ -1,4 +1,4 @@
-import { listen } from "@tauri-apps/api/event"
+import { listen } from "../../../host/event"
 import { useEffect, useState } from "react"
 
 import { instancePackagerCoresListSelector } from "../../../jotai/games/selectors"

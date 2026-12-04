@@ -1,11 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { ProgressScreen } from "../three/progressScreen"
-import { ColourContextProviderFromConfig } from "../three/colourContext"
-import React, { Suspense } from "react"
-
-const Pocket = React.lazy(() =>
-  import("../three/pocket").then((m) => ({ default: m.Pocket }))
-)
+import "./index.css"
 
 type ProgressProps = {
   percent: number
@@ -23,15 +17,9 @@ export const Progress = ({
   const { t } = useTranslation("progress")
 
   return (
-    <ColourContextProviderFromConfig>
-      <Suspense>
-        <Pocket
-          move="back-and-forth"
-          screenMaterial={
-            <ProgressScreen value={percent} max={100} message={message} />
-          }
-        />
-      </Suspense>
+    <div className="progress">
+      <progress className="progress__bar" value={percent} max={100} />
+      {message && <div className="progress__message">{message}</div>}
       {remainingTime && (
         <div
           style={{
@@ -44,6 +32,6 @@ export const Progress = ({
           {speed && <div>{t("speed", { speed })}</div>}
         </div>
       )}
-    </ColourContextProviderFromConfig>
+    </div>
   )
 }

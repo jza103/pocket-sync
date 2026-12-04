@@ -1,15 +1,12 @@
-import React, {
+import {
   ReactNode,
   startTransition,
   Suspense,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react"
-import { GithubReleasesSelectorFamily } from "../../jotai/github/selectors"
 import { AppVersionSelector } from "../../jotai/selectors"
-import { ErrorBoundary } from "../errorBoundary"
 import { Link } from "../link"
 import { NewsFeed } from "../newsFeed"
 
@@ -18,26 +15,11 @@ import { updateAvailableSelector } from "../../jotai/firmware/selectors"
 import { currentViewAtom } from "../../jotai/view/atoms"
 
 import { useTranslation } from "react-i18next"
-import { semverCompare } from "../../utils/semverCompare"
-import { ColourContextProviderFromConfig } from "../three/colourContext"
+import { PocketPicture } from "../pocketPicture"
 import { Changelog } from "./changelog"
 import { useAtomValue, useSetAtom } from "jotai"
 import { sponsorCountAtom } from "../../jotai/github/atoms"
 import { AllPlatformImagesSelector } from "../../jotai/platforms/selectors"
-
-const Pocket = React.lazy(() =>
-  import("../three/pocket").then((m) => ({ default: m.Pocket }))
-)
-
-const RandomScreenshotScreen = React.lazy(() =>
-  import("../three/randomScreenshotScreen").then((m) => ({
-    default: m.RandomScreenshotScreen,
-  }))
-)
-
-const StaticScreen = React.lazy(() =>
-  import("../three/staticScreen").then((m) => ({ default: m.StaticScreen }))
-)
 
 export const About = () => {
   const [changelogOpen, setChangelogOpen] = useState<boolean>(false)
@@ -84,24 +66,14 @@ export const About = () => {
           <FirmwareUpdateAvailable />
         </Suspense>
 
-        <Suspense>
-          <AppUpdateAvailable />
-        </Suspense>
-
-        <Suspense fallback={<div className="three-pocket"></div>}>
-          <ErrorBoundary>
-            <ColourContextProviderFromConfig>
-              <Pocket
-                move="back-and-forth"
-                screenMaterial={
-                  <Suspense fallback={<StaticScreen />}>
-                    <RandomScreenshotScreen />
-                  </Suspense>
-                }
-              />
-            </ColourContextProviderFromConfig>
-          </ErrorBoundary>
-        </Suspense>
+        <PocketPicture />
+        <div className="about__credit">
+          {"Based on "}
+          <Link href="https://github.com/neil-morrison44/pocket-sync">
+            {"Pocket Sync"}
+          </Link>
+          {" by Neil Morrison"}
+        </div>
       </div>
 
       <div className="about__news">
@@ -135,30 +107,6 @@ const FirmwareUpdateAvailable = () => {
         version: firmwareUpdateAvailable,
       })}
     </div>
-  )
-}
-
-const AppUpdateAvailable = () => {
-  const { t } = useTranslation("about")
-  const selfReleases = useAtomValue(
-    GithubReleasesSelectorFamily({
-      owner: "neil-morrison44",
-      repo: "pocket-sync",
-    })
-  )
-
-  const AppVersion = useAtomValue(AppVersionSelector)
-
-  const updateAvailable = useMemo(() => {
-    return semverCompare(selfReleases[0].tag_name, AppVersion)
-  }, [selfReleases, AppVersion])
-
-  if (!updateAvailable) return null
-
-  return (
-    <Link href={selfReleases[0].html_url} className="about__update-link">
-      {t("update_available", { version: selfReleases[0].tag_name })}
-    </Link>
   )
 }
 

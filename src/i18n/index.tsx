@@ -5,9 +5,8 @@ import resources from "virtual:i18next-loader"
 import { ReactNode, useMemo } from "react"
 import { I18nextProvider } from "react-i18next"
 import { alwaysUseEnglishAtom } from "../jotai/settings/atoms"
-import { getLocale } from "tauri-plugin-locale-api"
 import { useAtomValue } from "jotai"
-import { info } from "@tauri-apps/plugin-log"
+import { info } from "../host/log"
 
 let userLanguage: string | null = null
 
@@ -17,7 +16,7 @@ type I18nProviderProps = {
 }
 
 const getNiceLocale = async (): Promise<string> => {
-  const rawLocale = await getLocale()
+  const rawLocale = navigator.language || "en"
   info(`Locale is ${rawLocale}`)
   if (rawLocale.includes("@")) {
     const [locale, _otherBit] = rawLocale.split("@")

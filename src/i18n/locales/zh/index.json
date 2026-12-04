@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "发现新的Pocket固件 v{version}",
     "update_available": "软件有更新! {version}",
     "sponsor_link": "通过 GitHub 与 {count, number} 人一起赞助",
@@ -8,7 +8,7 @@
     "close_changelog": "关闭"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "连接至Pocket/SD卡",
     "not_pocket_tip": "目录无法识别, 请确认SD卡已经由Pocket完成初始化"
   },
@@ -228,11 +228,10 @@
     "palettes": "调色板",
     "games": "游戏",
     "platforms": "平台",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Pocket Manager",
     "save_states": "即时存档",
     "saves": "存档",
     "screenshots": "截屏",
-    "plugins": "插件",
     "settings": "设置"
   },
   "plugins": {

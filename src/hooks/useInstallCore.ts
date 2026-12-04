@@ -1,5 +1,5 @@
 import { useCallback } from "react"
-import { emit } from "@tauri-apps/api/event"
+import { emit } from "../host/event"
 import { githubTokenAtom } from "../jotai/settings/atoms"
 import { useAtomValue } from "jotai"
 

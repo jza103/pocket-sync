@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "New Pocket Firmware v{version} available",
     "update_available": "Update Available! {version}",
     "sponsor_link": "Join {count, number} people in sponsoring via GitHub",
@@ -8,7 +8,7 @@
     "close_changelog": "Close"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Connect to Pocket / SD Card",
     "not_pocket_tip": "That folder doesn't look like the Pocket's file system. The SD card must be initialised by the Pocket at least once."
   },
@@ -269,12 +269,13 @@
     "palettes": "Palettes",
     "games": "Games",
     "platforms": "Platforms",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Pocket Manager",
     "save_states": "Save States",
     "saves": "Saves",
     "screenshots": "Screenshots",
-    "plugins": "Plugins",
-    "settings": "Settings"
+    "settings": "Settings",
+    "core_sources": "Core Sources",
+    "clean_up": "Clean Up"
   },
   "update": {
     "overview": "{install_count, plural, =0 {No installed cores} one {# installed core} other {# installed cores}}, {update_count, plural, =0 {no updatable cores} one {# updatable core} other {# updatable cores}}, and {not_installed_count, plural, =0 {no installable cores} one {# installable core} other {# installable cores}}",
@@ -312,7 +313,6 @@
         "text": "This will skip all required files for this core, files can be installed later via the Cores tab"
       }
     },
-
     "donate_archive_org": "Some of these files are massive so please donate to the internet archive",
     "controls": {
       "filter_by_author": "Filter by Author {count, plural, =0 {} other {(#)}}",
@@ -704,5 +704,48 @@
   "jobs": {
     "Running": "Cancel",
     "Stopping": "Cancelling..."
+  },
+  "core_sources": {
+    "title": "Core Sources",
+    "intro": "The core list comes from the openFPGA Library. Add your own sources here for cores that aren't in it, or to use a different version of one that is (for example a SNES core with save states). Cores from your sources show up in Update and Cores like any other core, and replace a Library core with the same name.",
+    "kind_github": "GitHub repository",
+    "kind_feed": "Feed URL (Library format)",
+    "placeholder_github": "owner/repository or https://github.com/owner/repository",
+    "placeholder_feed": "https://example.com/cores.json",
+    "prerelease": "Include pre-releases",
+    "add": "Add source",
+    "adding": "Checking…",
+    "remove": "Remove",
+    "none": "You haven't added any sources yet.",
+    "cores_found": "{count, plural, =0 {No cores found yet} one {# core: {names}} other {# cores: {names}}}",
+    "error": "Problem: {message}",
+    "refresh": "Check sources again",
+    "github_token_tip": "GitHub allows 60 lookups an hour without signing in. If you add lots of sources, add a GitHub token in Settings.",
+    "library_error": "Couldn't reach the openFPGA Library: {message}"
+  },
+  "clean_up": {
+    "title": "Clean Up",
+    "intro": "Finds files and folders left on the card by cores that are no longer installed. What's installed is read from the card itself, so cores added or removed by other apps count too.",
+    "scan": "Scan card",
+    "scanning": "Scanning…",
+    "rescan": "Scan again",
+    "nothing": "Nothing to clean up. Your card is tidy.",
+    "summary": "{installed, plural, one {# core installed} other {# cores installed}}, using {platforms, plural, one {# platform} other {# platforms}}.",
+    "unreadable": "These cores have a core.json that couldn't be read, so platform-wide folders aren't listed until they're fixed or removed: {cores}",
+    "group_config": "Settings and platform info",
+    "group_coreFiles": "Files that came with removed cores",
+    "group_empty": "Empty folders",
+    "group_userData": "Games and saves (not selected unless you tick them)",
+    "files": "{count, plural, =0 {empty} one {# file} other {# files}}, {size}",
+    "select_all": "Select all",
+    "select_none": "Select none",
+    "backup": "Move to a backup folder instead of deleting",
+    "remove": "Remove {count, plural, one {# item} other {# items}}",
+    "removing": "Removing…",
+    "confirm_delete": "Permanently delete {count, plural, one {# item} other {# items}}? This can't be undone.",
+    "confirm_userdata": "Your selection includes games or saves. Are you sure?",
+    "done": "Removed {count, plural, one {# item} other {# items}}.",
+    "done_backup": "Moved to {folder}",
+    "failed": "Couldn't remove {path}: {message}"
   }
 }

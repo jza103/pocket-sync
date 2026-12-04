@@ -1,4 +1,4 @@
-import { listen } from "@tauri-apps/api/event"
+import { listen } from "../host/event"
 import { startTransition, useEffect, useMemo, useRef, useState } from "react"
 import { ProgressEvent } from "../types"
 
