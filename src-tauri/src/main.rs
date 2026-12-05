@@ -245,8 +245,19 @@ fn save_hash_cache(bridge: &bridge::Bridge) {
     let hash_cache = bridge.state::<HashCacheState>();
     let Ok(cache) = hash_cache.try_read() else { return };
     if let Ok(data) = postcard::to_allocvec(&*cache) {
+        // Only touch the disk (often the Pocket's card) when something changed.
+        if std::fs::read(&file).ok().as_deref() == Some(data.as_slice()) {
+            return;
+        }
+        if cache_is_empty(&data) && !file.exists() {
+            return;
+        }
         let _ = std::fs::write(&file, data);
     }
+}
+
+fn cache_is_empty(data: &[u8]) -> bool {
+    postcard::to_allocvec(&HashCache::default()).ok().as_deref() == Some(data)
 }
 
 fn main() {

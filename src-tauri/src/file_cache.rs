@@ -14,8 +14,34 @@ pub async fn clear_file_caches(cache_dir: &PathBuf) -> io::Result<()> {
     Ok(())
 }
 
+/// The cache exists to avoid slow repeated SD card reads. When the cache
+/// folder is on the same drive as the file (e.g. the app lives on the card)
+/// copying would only fill the card with duplicates, so it's skipped.
+fn same_drive(a: &PathBuf, b: &PathBuf) -> bool {
+    #[cfg(windows)]
+    {
+        use std::path::Component;
+        let prefix = |p: &PathBuf| match p.components().next() {
+            Some(Component::Prefix(pre)) => Some(pre.as_os_str().to_ascii_lowercase()),
+            _ => None,
+        };
+        prefix(a).is_some() && prefix(a) == prefix(b)
+    }
+    #[cfg(not(windows))]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let dev = |p: &PathBuf| {
+            p.ancestors().find_map(|a| std::fs::metadata(a).ok()).map(|m| m.dev())
+        };
+        dev(a).is_some() && dev(a) == dev(b)
+    }
+}
+
 pub async fn get_file_with_cache(path: &PathBuf, cache_dir: &PathBuf) -> io::Result<File> {
     let file = tokio::fs::File::open(&path).await?;
+    if same_drive(path, cache_dir) {
+        return Ok(file);
+    }
     // Causes a permission error in Windows for some reason
     // file.sync_all().await?;
     let metadata = file.metadata().await?;
