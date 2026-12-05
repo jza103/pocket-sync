@@ -341,6 +341,7 @@ export const invokeInstallAndUpdateCores = async (args: {
     archive_url?: string
     include_alternate_files: boolean
     fast_downloads: boolean
+    github_token?: string | null
   }
 }): Promise<void> => {
   const result = await invoke<void>("install_and_update_cores", args)

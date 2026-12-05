@@ -47,6 +47,7 @@ import { OtherFilterType, UpdateControls } from "./controls"
 import {
   keepPlatformDataAtom,
   turboDownloadsAtom,
+  githubTokenAtom,
 } from "../../jotai/settings/atoms"
 import { currentViewAtom } from "../../jotai/view/atoms"
 
@@ -134,6 +135,7 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
 
   const config = useAtomValue(PocketSyncConfigSelector)
   const turboDownloads = useAtomValue(turboDownloadsAtom)
+  const githubToken = useAtomValue(githubTokenAtom)
   const keepPlatformData = useAtomValue(keepPlatformDataAtom)
 
   const startCallback = useCallback(async () => {
@@ -158,12 +160,13 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
         retain_platform_files: keepPlatformData.enabled,
         archive_url: config.archive_url ?? undefined,
         fast_downloads: turboDownloads.enabled,
+        github_token: githubToken.value,
       },
     })
 
     // shouldn't need to do this but the observer might break when the list suspends
     setSelectedCores({ install: [], update: [] })
-  }, [config, selectedCores, keepPlatformData, turboDownloads])
+  }, [config, selectedCores, keepPlatformData, turboDownloads, githubToken])
 
   // bad React but I don't care,
   // can't think of a better way to have each core item manage wether it's hidden or shown

@@ -48,6 +48,8 @@ pub struct UpdateOptions {
     archive_url: Option<String>,
     include_alternate_files: bool,
     fast_downloads: bool,
+    #[serde(default)]
+    github_token: Option<String>,
 }
 
 #[derive(Deserialize, Serialize, Debug, Clone, Copy)]
@@ -156,6 +158,7 @@ pub async fn install_and_update_cores(
     update_list: Vec<String>,
     install_list: Vec<String>,
     options: UpdateOptions,
+    host_info: bridge::State<'_, crate::host::HostInfo>,
 ) -> Result<(), AppError> {
     debug!("Command: install_and_update_cores");
     let update_list: Vec<&str> = update_list.iter().map(|s| s.as_str()).collect();
@@ -175,6 +178,10 @@ pub async fn install_and_update_cores(
 
     let library_url = "https://openfpga-library.github.io/analogue-pocket/api/v3/cores.json";
     let inventory: InventoryJSON = client.get(library_url).send().await?.json().await?;
+    // Cores from the user's Core Sources win over Library entries with the
+    // same id (the same rule the UI uses).
+    let custom_urls =
+        crate::sources::custom_download_urls(&host_info, options.github_token.clone()).await;
     let mut core_download_tickets: Vec<CoreDownloadTicket> = Vec::new();
 
     let tasks = [
@@ -184,16 +191,21 @@ pub async fn install_and_update_cores(
 
     for (list, download_type) in tasks {
         let tickets = list.iter().filter_map(|core_name| {
-            let release = inventory
-                .data
-                .iter()
-                .find(|i| &i.id == core_name)?
-                .releases
-                .first()?;
+            let download_url = match custom_urls.get(*core_name) {
+                Some(url) => url.clone(),
+                None => inventory
+                    .data
+                    .iter()
+                    .find(|i| &i.id == core_name)?
+                    .releases
+                    .first()?
+                    .download_url
+                    .clone(),
+            };
 
             Some(CoreDownloadTicket {
                 core_name: core_name.to_string(),
-                download_url: release.download_url.clone(),
+                download_url,
                 download_type,
             })
         });

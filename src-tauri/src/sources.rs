@@ -174,8 +174,33 @@ pub async fn resolve_custom_sources(
     force: Option<bool>,
     info: bridge::State<'_, HostInfo>,
 ) -> Result<ResolvedSources, String> {
-    let force = force.unwrap_or(false);
-    let sources = read_sources(&info);
+    resolve_all(&info, github_token, force.unwrap_or(false)).await
+}
+
+/// `core id -> download url` for every core from the user's sources, so
+/// installs and updates use the same zip the Cores page shows.
+pub async fn custom_download_urls(
+    info: &HostInfo,
+    github_token: Option<String>,
+) -> std::collections::HashMap<String, String> {
+    let resolved = resolve_all(info, github_token, false).await.unwrap_or_default();
+    resolved
+        .cores
+        .iter()
+        .filter_map(|c| {
+            let id = c["id"].as_str()?;
+            let url = c["releases"][0]["download_url"].as_str()?;
+            Some((id.to_string(), url.to_string()))
+        })
+        .collect()
+}
+
+pub async fn resolve_all(
+    info: &HostInfo,
+    github_token: Option<String>,
+    force: bool,
+) -> Result<ResolvedSources, String> {
+    let sources = read_sources(info);
     let cache_dir = info.data_dir.join("cache").join("sources");
     let _ = tokio::fs::create_dir_all(&cache_dir).await;
     let mut out = ResolvedSources::default();

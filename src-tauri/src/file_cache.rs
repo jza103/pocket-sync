@@ -6,10 +6,23 @@ use tokio::{fs::File, io};
 
 pub static FILE_CACHE_FOLDER: &str = "file_caches";
 
+/// Clears cached files, but keeps the Core Sources summaries (`sources/`):
+/// rebuilding those means downloading every source's release zip again.
 pub async fn clear_file_caches(cache_dir: &PathBuf) -> io::Result<()> {
-    let file_cache_dir = cache_dir;
-    if file_cache_dir.exists() {
-        tokio::fs::remove_dir_all(file_cache_dir).await?;
+    let mut entries = match tokio::fs::read_dir(cache_dir).await {
+        Ok(e) => e,
+        Err(_) => return Ok(()),
+    };
+    while let Some(entry) = entries.next_entry().await? {
+        if entry.file_name() == "sources" {
+            continue;
+        }
+        let path = entry.path();
+        if entry.file_type().await?.is_dir() {
+            tokio::fs::remove_dir_all(&path).await?;
+        } else {
+            tokio::fs::remove_file(&path).await?;
+        }
     }
     Ok(())
 }
