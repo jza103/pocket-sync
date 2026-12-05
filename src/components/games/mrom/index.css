@@ -50,7 +50,7 @@
 }
 
 .mrom__list-item-platform{
-  font-family: GamePocket, sans-serif;
+  font-family: var(--heading-font);
   font-size: 2rem;
   margin-inline: 10px;
   transform: rotate(-45deg);

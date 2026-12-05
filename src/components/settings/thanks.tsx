@@ -27,8 +27,8 @@ export const Thanks = () => {
         </li>
 
         <li>
-          <Link href={"https://polyhaven.com/a/studio_small_08"}>
-            {"3D reflection map from Poly Haven"}
+          <Link href={"https://github.com/neil-morrison44/pocket-sync"}>
+            {"Pocket Sync by Neil Morrison, which this app is based on"}
           </Link>
         </li>
       </ul>

@@ -61,7 +61,7 @@
 .news-feed__item-title {
   grid-area: t;
   text-align: left;
-  font-family: GamePocket;
+  font-family: var(--heading-font);
   font-size: 18px;
   line-break: anywhere;
 }

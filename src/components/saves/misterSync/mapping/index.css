@@ -9,7 +9,7 @@
   padding-inline-start: 130px;
   padding-inline-end: 150px;
   font-size: 1.75rem;
-  font-family: GamePocket;
+  font-family: var(--heading-font);
   background-color: var(--hover-colour);
   padding-block: 10px;
   border-radius: 5px;

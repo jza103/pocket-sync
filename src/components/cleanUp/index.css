@@ -15,7 +15,7 @@
   margin-bottom: 24px;
 
   & h3 {
-    border-bottom: 1px solid grey;
+    border-bottom: 1px solid var(--border-colour);
   }
 
   & ul {
@@ -55,7 +55,7 @@
   gap: 10px;
   align-items: center;
   padding: 12px 0;
-  background: var(--background-colour, #1b1b1b);
+  background: var(--background-colour);
 }
 
 .clean-up__backup {
@@ -75,8 +75,8 @@
 }
 
 .clean-up__result {
-  border: 1px solid grey;
-  border-radius: 5px;
+  border: 1px solid var(--border-colour);
+  border-radius: var(--radius);
   padding: 10px 14px;
   margin: 10px 0;
 }
@@ -88,4 +88,8 @@
 
 .clean-up__tidy {
   font-size: 1.2rem;
+}
+
+.clean-up h2 {
+  padding: 0;
 }

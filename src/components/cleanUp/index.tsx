@@ -93,7 +93,11 @@ export const CleanUp = () => {
       <p className="clean-up__intro">{t("intro")}</p>
 
       <div className="clean-up__controls">
-        <button onClick={runScan} disabled={scanning || removing}>
+        <button
+          className="button--primary"
+          onClick={runScan}
+          disabled={scanning || removing}
+        >
           {scanning ? t("scanning") : scan ? t("rescan") : t("scan")}
         </button>
       </div>
@@ -193,7 +197,7 @@ export const CleanUp = () => {
                   {t("backup")}
                 </label>
                 <button
-                  className="clean-up__remove"
+                  className="clean-up__remove button--primary"
                   onClick={onRemove}
                   disabled={removing || selected.size === 0}
                 >

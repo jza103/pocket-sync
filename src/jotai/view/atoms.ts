@@ -17,6 +17,21 @@ export const VIEWS_LIST = [
   "Settings",
 ] as const
 
+/** How the sidebar groups the views (labels are i18n keys in `layout`). */
+export const VIEW_GROUPS: {
+  label: string | null
+  views: (typeof VIEWS_LIST)[number][]
+}[] = [
+  { label: null, views: ["Pocket Sync"] },
+  { label: "group_cores", views: ["Update", "Cores", "Core Sources"] },
+  {
+    label: "group_card",
+    views: ["Games", "Saves", "Save States", "Screenshots", "Platforms", "Palettes"],
+  },
+  { label: "group_maintenance", views: ["Firmware", "Fetch", "Clean Up"] },
+  { label: null, views: ["Settings"] },
+]
+
 type ALL_VIEWS = (typeof VIEWS_LIST)[number]
 type VIEWS_WITH_SELECTION = "Cores" | "Screenshots" | "Platforms"
 

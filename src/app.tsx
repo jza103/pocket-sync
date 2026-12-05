@@ -14,7 +14,6 @@ import { Tip } from "./components/tip"
 import { NewsFeed } from "./components/newsFeed"
 import { currentViewAtom } from "./jotai/view/atoms"
 import { useTranslation } from "react-i18next"
-import { PocketPicture } from "./components/pocketPicture"
 import { hostEnv } from "./host/transport"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useAtomFnSet } from "./utils/jotai"
@@ -80,12 +79,15 @@ export const App = () => {
     <div className="container">
       <h1>{t("app_name")}</h1>
 
-      <PocketPicture />
 
       {attempts > 0 && <Tip>{t("not_pocket_tip")}</Tip>}
 
       <div className="row">
-        <button type="button" onClick={() => onOpenPocket()}>
+        <button
+          type="button"
+          className="button--primary"
+          onClick={() => onOpenPocket()}
+        >
           {t("connect_button")}
         </button>
       </div>

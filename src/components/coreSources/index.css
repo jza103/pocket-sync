@@ -43,8 +43,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  border: 1px solid grey;
-  border-radius: 5px;
+  border: 1px solid var(--border-colour);
+  border-radius: var(--radius);
   padding: 10px 14px;
   margin-bottom: 10px;
 }
@@ -58,4 +58,8 @@
 
 .core-sources__error {
   color: #ff8a80;
+}
+
+.core-sources h2 {
+  padding: 0;
 }

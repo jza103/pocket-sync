@@ -5,7 +5,7 @@
 }
 
 .cores__info-blurb {
-  background-color: var(--info-colour);
+  background-color: var(--surface-colour);
   padding: 10px;
   display: flex;
   gap: 5px;
@@ -46,7 +46,7 @@
   top: 0;
   margin: 2px;
   font-size: 1.45rem;
-  /*font-family: GamePocket, sans-serif;*/
+  /*font-family: var(--heading-font);*/
   font-weight: bold;
   text-shadow: 0 0 4px rgba(0, 0, 0, 1);
 }
@@ -57,10 +57,19 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-colour);
+  background-color: var(--surface-colour);
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 
   &:hover,
   &:focus {
-    transform: scale(1.1);
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent-colour), transparent 40%);
+    box-shadow: var(--shadow);
   }
 }
 

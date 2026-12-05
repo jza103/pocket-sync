@@ -52,7 +52,7 @@
 
   &::before{
     content: "#";
-    font-family: GamePocket, sans-serif;
+    font-family: var(--heading-font);
     font-size: 2em;
     transform: translateY(0.1em);
     opacity: 0.75;

@@ -263,19 +263,25 @@
   },
   "layout": {
     "cores": "Cores",
-    "fetch": "Fetch",
+    "fetch": "Fetch Files",
     "update": "Update",
     "firmware": "Firmware",
     "palettes": "Palettes",
     "games": "Games",
     "platforms": "Platforms",
-    "pocket_sync": "Pocket Manager",
+    "pocket_sync": "Home",
     "save_states": "Save States",
     "saves": "Saves",
     "screenshots": "Screenshots",
     "settings": "Settings",
     "core_sources": "Core Sources",
-    "clean_up": "Clean Up"
+    "clean_up": "Clean Up",
+    "brand": "Pocket Manager",
+    "group_cores": "Cores",
+    "group_card": "On the card",
+    "group_maintenance": "Maintenance",
+    "card": "Card",
+    "switch_card": "Switch card"
   },
   "update": {
     "overview": "{install_count, plural, =0 {No installed cores} one {# installed core} other {# installed cores}}, {update_count, plural, =0 {no updatable cores} one {# updatable core} other {# updatable cores}}, and {not_installed_count, plural, =0 {no installable cores} one {# installable core} other {# installable cores}}",
@@ -747,5 +753,27 @@
     "done": "Removed {count, plural, one {# item} other {# items}}.",
     "done_backup": "Moved to {folder}",
     "failed": "Couldn't remove {path}: {message}"
+  },
+  "home": {
+    "title": "Your Pocket",
+    "installed": "Installed cores",
+    "view_cores": "Browse cores",
+    "updates": "Core updates",
+    "review_updates": "Review and install",
+    "up_to_date": "Everything's up to date",
+    "firmware": "Firmware",
+    "current": "Up to date",
+    "new_firmware": "New firmware available",
+    "firmware_ok": "You're on the latest",
+    "quick_actions": "Quick actions",
+    "action_update": "Update & install cores",
+    "action_update_text": "See what's new and update in one go",
+    "action_sources": "Add a core source",
+    "action_sources_text": "Use cores from any GitHub repo",
+    "action_clean": "Clean up the card",
+    "action_clean_text": "Remove leftovers from removed cores",
+    "action_saves": "Back up saves",
+    "action_saves_text": "Make a copy of your game saves",
+    "based_on": "Based on"
   }
 }

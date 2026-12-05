@@ -91,7 +91,11 @@ export const CoreSources = () => {
             {t("prerelease")}
           </label>
         )}
-        <button onClick={onAdd} disabled={adding || !value.trim()}>
+        <button
+          className="button--primary"
+          onClick={onAdd}
+          disabled={adding || !value.trim()}
+        >
           {adding ? t("adding") : t("add")}
         </button>
       </div>
