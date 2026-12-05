@@ -1,4 +1,11 @@
-import { startTransition, useCallback, useEffect, useState } from "react"
+import {
+  startTransition,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+} from "react"
+import { Discover } from "../discover"
 import { useTranslation } from "react-i18next"
 import { useAtomValue, useSetAtom } from "jotai"
 import {
@@ -123,7 +130,41 @@ export const CoreSources = () => {
         </>
       )}
       <LibraryStatus />
+      <FindCores />
     </div>
+  )
+}
+
+const FindCores = () => {
+  const { t } = useTranslation("discover")
+  const [text, setText] = useState("")
+  const [terms, setTerms] = useState<string[] | null>(null)
+  const run = () => {
+    const words = text.split(/\s+/).filter(Boolean)
+    if (words.length) setTerms(words)
+  }
+  return (
+    <section className="core-sources__find">
+      <h3>{t("title")}</h3>
+      <p className="core-sources__intro">{t("intro")}</p>
+      <div className="core-sources__add">
+        <input
+          type="text"
+          value={text}
+          placeholder={t("placeholder")}
+          onChange={({ target }) => setText(target.value)}
+          onKeyDown={(e) => e.key === "Enter" && run()}
+        />
+        <button className="button--primary" onClick={run} disabled={!text.trim()}>
+          {t("search")}
+        </button>
+      </div>
+      {terms && (
+        <Suspense fallback={null}>
+          <Discover key={terms.join(" ")} terms={terms} autoStart />
+        </Suspense>
+      )}
+    </section>
   )
 }
 

@@ -9,6 +9,7 @@ import { Link } from "../../link"
 import "./index.css"
 import { PlatformImage } from "../platformImage"
 import { useInventoryItem } from "../../../hooks/useInventoryItem"
+import { CoreAlternatives } from "../../discover/coreAlternatives"
 import { Releases } from "./releases"
 import { Version } from "../version"
 import { useUninstallCore } from "../../../hooks/useUninstallCore"
@@ -355,6 +356,12 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
             <DisplayModes coreName={coreName} />
           </Details>
         </div>
+
+        <CoreAlternatives
+          coreName={coreName}
+          inventoryItem={inventoryItem}
+          platformIds={coreInfo.core.metadata.platform_ids}
+        />
 
         {inventoryItem && inventoryItem.repository.platform === "github" && (
           <Suspense fallback={<div></div>}>

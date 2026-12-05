@@ -63,3 +63,9 @@
 .core-sources h2 {
   padding: 0;
 }
+
+.core-sources__find {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-colour);
+}

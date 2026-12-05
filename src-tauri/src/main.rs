@@ -41,6 +41,7 @@ mod commands;
 mod host;
 mod cleanup;
 mod sources;
+mod discover;
 
 #[derive(Default)]
 struct InnerState {
@@ -382,6 +383,7 @@ fn main() {
             sources::add_custom_source,
             sources::remove_custom_source,
             sources::resolve_custom_sources,
+            discover::discover_core_repos,
             cleanup::scan_for_orphans,
             cleanup::remove_orphans,
         ]);

@@ -775,5 +775,22 @@
     "action_saves": "Back up saves",
     "action_saves_text": "Make a copy of your game saves",
     "based_on": "Based on"
+  },
+  "discover": {
+    "search": "Find alternatives on GitHub",
+    "searching": "Searching GitHub…",
+    "none_found": "No other versions with a Pocket release were found.",
+    "fork": "Fork",
+    "prerelease": "Pre-release",
+    "release": "Latest: {name} ({date})",
+    "add": "Add to Core Sources",
+    "added": "Added",
+    "unchecked": "{count, plural, one {# more repo wasn't checked} other {# more repos weren't checked}} to stay within GitHub's limits.",
+    "search_again": "Search again",
+    "note": "These are unofficial and not reviewed by anyone. Check a repo's page before installing it.",
+    "title": "Find unofficial cores",
+    "intro": "Search GitHub for cores and forks that aren't in the openFPGA Library, for example \"snes save states\".",
+    "placeholder": "What are you looking for? e.g. snes",
+    "alternatives": "Other versions of this core"
   }
 }

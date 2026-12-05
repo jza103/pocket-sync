@@ -2,6 +2,7 @@ import { Suspense, useCallback, useMemo } from "react"
 
 import { useInstallCore } from "../../../hooks/useInstallCore"
 import { useInventoryItem } from "../../../hooks/useInventoryItem"
+import { CoreAlternatives } from "../../discover/coreAlternatives"
 import {
   DownloadURLSelectorFamily,
   PlatformInventoryImageSelectorFamily,
@@ -199,6 +200,11 @@ export const NotInstalledCoreInfo = ({
                 />
               </div>
             )}
+            <CoreAlternatives
+              coreName={coreName}
+              inventoryItem={inventoryItem}
+              platformIds={inventoryItem.releases[0]?.core.metadata.platform_ids ?? []}
+            />
             {inventoryItem.repository.platform === "github" && (
               <Releases inventoryItem={inventoryItem} />
             )}

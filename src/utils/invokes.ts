@@ -400,3 +400,29 @@ export const invokeRemoveOrphans = (paths: string[], backup: boolean) =>
     failed: [string, string][]
     backupFolder: string | null
   }>("remove_orphans", { paths, backup })
+
+export type DiscoveredRepo = {
+  fullName: string
+  description: string | null
+  stars: number
+  pushedAt: string | null
+  isFork: boolean
+  foundBy: "fork" | "search"
+  releaseName: string | null
+  releaseDate: string | null
+  prerelease: boolean
+  zipName: string | null
+}
+
+export const invokeDiscoverCoreRepos = (args: {
+  repo: string | null
+  terms: string[]
+  exclude: string[]
+  githubToken: string | null
+  force?: boolean
+}) =>
+  invoke<{
+    repos: DiscoveredRepo[]
+    unchecked: number
+    warning: string | null
+  }>("discover_core_repos", args)
