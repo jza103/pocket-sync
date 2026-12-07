@@ -42,6 +42,7 @@ mod host;
 mod cleanup;
 mod sources;
 mod discover;
+mod transfers;
 
 #[derive(Default)]
 struct InnerState {
@@ -301,6 +302,11 @@ fn main() {
         bridge.manage(hash_cache);
 
         let startup_pocket = pocket_arg.or_else(|| host::find_pocket_near(&app_dir));
+        bridge.manage(transfers::Transfers::new(data_dir.clone()));
+        {
+            let b = bridge.clone();
+            bridge::async_runtime::spawn(async move { transfers::worker(b).await });
+        }
         bridge.manage(host::HostInfo {
             app_dir: app_dir.clone(),
             data_dir: data_dir.clone(),
@@ -326,6 +332,14 @@ fn main() {
         let handler: bridge::Handler = Arc::new(bridge::generate_handler![
             open_pocket,
             open_pocket_folder,
+            transfers::transfers_snapshot,
+            transfers::transfers_set_settings,
+            transfers::transfers_add_core,
+            transfers::transfers_add_required_files,
+            transfers::transfers_push,
+            transfers::transfers_cancel,
+            transfers::transfers_clear_finished,
+            transfers::transfers_discard_queue,
             commands::files::list_files,
             commands::files::list_folders,
             commands::files::walkdir_list_files,
@@ -401,8 +415,15 @@ fn main() {
             handler,
             assets,
             port,
-            idle_exit: if no_browser { None } else { Some(std::time::Duration::from_secs(20)) },
+            idle_exit: if no_browser { None } else { Some(std::time::Duration::from_secs(10)) },
             on_exit: Arc::new(move || save_hash_cache(&exit_bridge)),
+            keep_alive: {
+                let b = bridge.clone();
+                Arc::new(move || {
+                    let n = b.state::<transfers::Transfers>().active_count();
+                    (n > 0).then(|| format!("Finishing {n} download(s) first."))
+                })
+            },
             upload_dir: data_dir.join("uploads"),
         })
         .await

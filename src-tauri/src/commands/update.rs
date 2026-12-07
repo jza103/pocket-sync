@@ -534,74 +534,88 @@ async fn download_and_extract_core(
     let retain_platform_files = options.retain_platform_files;
     let is_update = matches!(download_type, CoreDownloadType::Update);
 
-    tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
-        let cursor = std::io::Cursor::new(zip_bytes);
-        let mut archive = zip::ZipArchive::new(cursor)?;
-
-        let temp_dir = tempfile::tempdir_in(&pocket_path_clone).with_context(|| {
-            format!("Failed to create temp dir in {}", pocket_path_clone.display())
-        })?;
-        let temp_path = temp_dir.path();
-
-        // Track exactly what was extracted rather than walking the temp dir afterwards,
-        // macOS can add `._` AppleDouble files on FAT / exFAT cards which move along with
-        // their partner file on rename & would then fail with "os error 2"
-        let mut dirs_to_create = Vec::new();
-        let mut files_to_move = Vec::new();
-
-        for i in 0..archive.len() {
-            let mut file = archive.by_index(i)?;
-            let relative_path = file.mangled_name();
-            let temp_outpath = temp_path.join(&relative_path);
-            let final_outpath = pocket_path_clone.join(&relative_path);
-
-            if skip_file(&final_outpath, &pocket_path_clone) {
-                continue;
-            }
-
-            if file.is_dir() {
-                dirs_to_create.push(final_outpath);
-            } else {
-                if is_update && retain_platform_files {
-                    if file.name().starts_with("Platforms/") && final_outpath.exists() {
-                        continue;
-                    }
-                }
-
-                if let Some(p) = temp_outpath.parent() {
-                    std::fs::create_dir_all(p)
-                        .with_context(|| format!("Failed to create {}", p.display()))?;
-                }
-
-                let mut outfile = std::fs::File::create(&temp_outpath)
-                    .with_context(|| format!("Failed to create {}", temp_outpath.display()))?;
-                std::io::copy(&mut file, &mut outfile)
-                    .with_context(|| format!("Failed to write {}", temp_outpath.display()))?;
-
-                files_to_move.push((temp_outpath, final_outpath));
-            }
-        }
-
-        for dir in dirs_to_create {
-            std::fs::create_dir_all(&dir)
-                .with_context(|| format!("Failed to create {}", dir.display()))?;
-        }
-
-        for (from, to) in files_to_move {
-            if let Some(p) = to.parent() {
-                std::fs::create_dir_all(p)
-                    .with_context(|| format!("Failed to create {}", p.display()))?;
-            }
-            std::fs::rename(&from, &to).with_context(|| {
-                format!("Failed to move {} to {}", from.display(), to.display())
-            })?;
-        }
-
-        Ok(())
+    tokio::task::spawn_blocking(move || {
+        extract_core_zip(zip_bytes, &pocket_path_clone, &pocket_path_clone, is_update, retain_platform_files)
     })
     .await??;
 
     Ok(())
+}
+
+/// Unpacks a core zip under `write_root` (the card, or a queue folder that
+/// mirrors it). `card_root` is only used to see what's already on the card.
+pub fn extract_core_zip(
+    zip_bytes: Vec<u8>,
+    write_root: &Path,
+    card_root: &Path,
+    is_update: bool,
+    retain_platform_files: bool,
+) -> anyhow::Result<()> {
+    std::fs::create_dir_all(write_root)?;
+    let cursor = std::io::Cursor::new(zip_bytes);
+    let mut archive = zip::ZipArchive::new(cursor)?;
+
+    let temp_dir = tempfile::tempdir_in(write_root).with_context(|| {
+        format!("Failed to create temp dir in {}", write_root.display())
+    })?;
+    let temp_path = temp_dir.path();
+
+    // Track exactly what was extracted rather than walking the temp dir afterwards,
+    // macOS can add `._` AppleDouble files on FAT / exFAT cards which move along with
+    // their partner file on rename & would then fail with "os error 2"
+    let mut dirs_to_create = Vec::new();
+    let mut files_to_move = Vec::new();
+
+    for i in 0..archive.len() {
+        let mut file = archive.by_index(i)?;
+        let relative_path = file.mangled_name();
+        let temp_outpath = temp_path.join(&relative_path);
+        let final_outpath = write_root.join(&relative_path);
+
+        if skip_file(&final_outpath, write_root) {
+            continue;
+        }
+
+        if file.is_dir() {
+            dirs_to_create.push(final_outpath);
+        } else {
+            if is_update && retain_platform_files {
+                if file.name().starts_with("Platforms/") && card_root.join(&relative_path).exists() {
+                    continue;
+                }
+            }
+
+            if let Some(p) = temp_outpath.parent() {
+                std::fs::create_dir_all(p)
+                    .with_context(|| format!("Failed to create {}", p.display()))?;
+            }
+
+            let mut outfile = std::fs::File::create(&temp_outpath)
+                .with_context(|| format!("Failed to create {}", temp_outpath.display()))?;
+            std::io::copy(&mut file, &mut outfile)
+                .with_context(|| format!("Failed to write {}", temp_outpath.display()))?;
+
+            files_to_move.push((temp_outpath, final_outpath));
+        }
+    }
+
+    for dir in dirs_to_create {
+        std::fs::create_dir_all(&dir)
+            .with_context(|| format!("Failed to create {}", dir.display()))?;
+    }
+
+    for (from, to) in files_to_move {
+        if let Some(p) = to.parent() {
+            std::fs::create_dir_all(p)
+                .with_context(|| format!("Failed to create {}", p.display()))?;
+        }
+        std::fs::rename(&from, &to).with_context(|| {
+            format!("Failed to move {} to {}", from.display(), to.display())
+        })?;
+    }
+
+    Ok(())
+
 }
 
 fn skip_file(path: &Path, pocket_path: &Path) -> bool {

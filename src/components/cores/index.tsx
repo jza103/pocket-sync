@@ -35,6 +35,7 @@ export const Cores = () => {
   const { pushScroll, popScroll } = useSaveScroll()
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [onlyUpdates, setOnlyUpdates] = useState(false)
+  const [onlySaveStates, setOnlySaveStates] = useState(false)
   const [filterCategory, setFilterCategory] = useAtom(categoryFilterOptionAtom)
   const { t } = useTranslation("cores")
   const [updateAllOpen, setUpdateAllOpen] = useState(false)
@@ -72,6 +73,12 @@ export const Cores = () => {
           <ControlsCheckbox checked={onlyUpdates} onChange={setOnlyUpdates}>
             {t("controls.updatable")}
           </ControlsCheckbox>
+          <ControlsCheckbox
+            checked={onlySaveStates}
+            onChange={setOnlySaveStates}
+          >
+            {t("controls.save_states")}
+          </ControlsCheckbox>
 
           <Suspense
             fallback={
@@ -90,7 +97,7 @@ export const Cores = () => {
 
       <SearchContextProvider
         query={searchQuery}
-        other={{ onlyUpdates, category: filterCategory }}
+        other={{ onlyUpdates, onlySaveStates, category: filterCategory }}
       >
         <Suspense fallback={<Loader />}>
           <CoreList

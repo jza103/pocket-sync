@@ -426,3 +426,88 @@ export const invokeDiscoverCoreRepos = (args: {
     unchecked: number
     warning: string | null
   }>("discover_core_repos", args)
+
+// ---------- background downloads ----------
+
+export type TransferDestination = "card" | "queue"
+export type TransferStatus =
+  | "waiting"
+  | "running"
+  | "done"
+  | "failed"
+  | "cancelled"
+
+export type TransferTask = {
+  id: number
+  kind: "core" | "required_files" | "push"
+  coreId: string | null
+  label: string
+  destination: TransferDestination
+  status: TransferStatus
+  progress: number | null
+  detail: string | null
+  error: string | null
+  bytesDone: number
+  addedAt: number
+}
+
+export type TransfersSnapshot = {
+  tasks: TransferTask[]
+  queue: {
+    dir: string
+    items: { coreId: string | null; label: string; bytes: number; addedAt: number }[]
+    fileCount: number
+    bytes: number
+  }
+  settings: {
+    destination: TransferDestination
+    queueDir: string | null
+    defaultQueueDir: string
+  }
+}
+
+export type RequiredFilesOptions = {
+  archiveUrl: string
+  includeAlts: boolean
+  turbo: boolean
+}
+
+export const invokeTransfersSnapshot = () =>
+  invoke<TransfersSnapshot>("transfers_snapshot")
+
+export const invokeTransfersSetSettings = (
+  destination: TransferDestination,
+  queueDir: string | null
+) =>
+  invoke<TransfersSnapshot>("transfers_set_settings", {
+    destination,
+    queueDir,
+  })
+
+export const invokeTransfersAddCore = (args: {
+  coreId: string
+  label: string
+  url: string
+  update: boolean
+  retainPlatformFiles?: boolean
+  githubToken?: string | null
+  required?: RequiredFilesOptions | null
+  destination?: TransferDestination
+}) => invoke<number>("transfers_add_core", args)
+
+export const invokeTransfersAddRequiredFiles = (args: {
+  coreId: string
+  label: string
+  files: DataSlotFile[]
+  archiveUrl: string
+  turbo?: boolean
+  destination?: TransferDestination
+}) => invoke<number>("transfers_add_required_files", args)
+
+export const invokeTransfersPush = () => invoke<number>("transfers_push")
+export const invokeTransfersCancel = (id: number) =>
+  invoke<void>("transfers_cancel", { id })
+export const invokeTransfersClearFinished = () =>
+  invoke<void>("transfers_clear_finished")
+export const invokeTransfersDiscardQueue = () =>
+  invoke<void>("transfers_discard_queue")

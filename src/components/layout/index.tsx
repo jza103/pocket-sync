@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next"
 import { enableGlobalZipInstallAtom, pocketPathAtom } from "../../jotai/atoms"
 import { emit } from "../../host/event"
 import { useAtom, useAtomValue } from "jotai"
+import { DownloadsBadge, DownloadsStatus } from "../downloads/status"
 
 const Saves = React.lazy(() =>
   import("../saves").then((i) => ({ default: i.Saves }))
@@ -62,6 +63,10 @@ const Firmware = React.lazy(() =>
 
 const CoreSources = React.lazy(() =>
   import("../coreSources").then((i) => ({ default: i.CoreSources }))
+)
+
+const Downloads = React.lazy(() =>
+  import("../downloads").then((i) => ({ default: i.Downloads }))
 )
 
 const CleanUp = React.lazy(() =>
@@ -125,11 +130,13 @@ export const Layout = () => {
                 onClick={() => changeView(v)}
               >
                 {t(v.toLowerCase().replace(/\s/g, "_"))}
+                {v === "Downloads" && <DownloadsBadge />}
               </div>
             ))}
           </Fragment>
         ))}
         {isPending && <Loader />}
+        <DownloadsStatus onOpen={() => changeView("Downloads")} />
         <CardFooter />
       </div>
       <div className="layout__content">
@@ -150,6 +157,7 @@ export const Layout = () => {
               {view === "Fetch" && <Fetch />}
               {view === "Core Sources" && <CoreSources />}
               {view === "Clean Up" && <CleanUp />}
+              {view === "Downloads" && <Downloads />}
             </div>
           </Suspense>
         </ErrorBoundary>

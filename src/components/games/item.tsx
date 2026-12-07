@@ -14,10 +14,14 @@ import { PlatformInfoSelectorFamily } from "../../jotai/platforms/selectors"
 import { DataSlotJSON } from "../../types"
 import { useAtomValue } from "jotai"
 import { openFolder } from "../../utils/openFolder"
+import { ExtensionChips } from "../cores/info/gameFileTypes"
+import "../cores/info/index.css"
+import { useTranslation } from "react-i18next"
 
 const NOT_REQUIRED_BUT_MAYBE_GAME_NAMES = /(^slot)/i
 
 export const CoreFolderItem = ({ coreName }: { coreName: string }) => {
+  const { t } = useTranslation("games")
   const data = useAtomValue(DataJSONSelectorFamily(coreName))
   const pocketPath = useAtomValue(pocketPathAtom)
   const romsSlot = useMemo<DataSlotJSON | undefined>(
@@ -89,7 +93,10 @@ export const CoreFolderItem = ({ coreName }: { coreName: string }) => {
               <FolderSize path={platformPath} />
             </Suspense>
           </div>
-          {(romsSlot?.extensions || []).map((e) => `.${e}`).join(", ")}
+          <div className="games__accepts" title={t("item.accepts_tip")}>
+            <span>{t("item.accepts")}</span>
+            <ExtensionChips extensions={romsSlot?.extensions || []} />
+          </div>
         </div>
       </div>
     </SearchContextSelfHidingConsumer>

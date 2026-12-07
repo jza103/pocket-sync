@@ -35,6 +35,22 @@ pub async fn install_file(
     progress_tx: mpsc::UnboundedSender<ProgressUpdate>,
     has_been_cancelled: Arc<AtomicBool>,
 ) -> Result<InstallOutcome> {
+    install_file_to(file, archive_url, turbo, pocket_path, pocket_path, progress_tx, has_been_cancelled)
+        .await
+}
+
+/// Like `install_file`, but writes under `dest_root` (e.g. a queue folder on
+/// the PC that mirrors the card) while files found at the card root are still
+/// read from `pocket_path`.
+pub async fn install_file_to(
+    file: &DataSlotFile,
+    archive_url: &str,
+    turbo: bool,
+    pocket_path: &Path,
+    dest_root: &Path,
+    progress_tx: mpsc::UnboundedSender<ProgressUpdate>,
+    has_been_cancelled: Arc<AtomicBool>,
+) -> Result<InstallOutcome> {
     match &file.status {
         DataSlotFileStatus::MissingButOnArchive(archive_info)
         | DataSlotFileStatus::NeedsUpdateFromArchive(archive_info) => {
@@ -67,7 +83,7 @@ pub async fn install_file(
                 });
             }
 
-            let new_file_path = pocket_path.join(&file.path);
+            let new_file_path = dest_root.join(&file.path);
             create_parent_folders(&new_file_path).await?;
             let total_bytes = content.len();
             tokio::fs::write(&new_file_path, content).await?;
@@ -82,7 +98,7 @@ pub async fn install_file(
             })
         }
         DataSlotFileStatus::FoundAtRoot { root } => {
-            let new_file_path = pocket_path.join(&file.path);
+            let new_file_path = dest_root.join(&file.path);
             create_parent_folders(&new_file_path).await?;
 
             match root {

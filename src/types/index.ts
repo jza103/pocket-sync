@@ -174,6 +174,8 @@ export type InventoryItem = {
           instance_json: boolean
           platform_index: number
         }
+        extensions?: string[]
+        required?: boolean
       }[]
     }
     updaters?: UpdatersJSON

@@ -117,3 +117,38 @@
   justify-content: center;
   align-items: center;
 }
+
+.games__accepts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted-text);
+}
+
+.games__intro {
+  color: var(--muted-text);
+  text-align: left;
+  margin: 4px 16px 12px;
+}
+
+.cores__save-states {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--green-colour);
+  border: 1px solid color-mix(in srgb, var(--green-colour), transparent 50%);
+  background: color-mix(in srgb, var(--green-colour), transparent 88%);
+}
+
+.cores__save-states--inline {
+  margin: 0 0 0 8px;
+  vertical-align: middle;
+}

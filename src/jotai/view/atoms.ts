@@ -14,6 +14,7 @@ export const VIEWS_LIST = [
   "Fetch",
   "Core Sources",
   "Clean Up",
+  "Downloads",
   "Settings",
 ] as const
 
@@ -22,7 +23,7 @@ export const VIEW_GROUPS: {
   label: string | null
   views: (typeof VIEWS_LIST)[number][]
 }[] = [
-  { label: null, views: ["Pocket Sync"] },
+  { label: null, views: ["Pocket Sync", "Downloads"] },
   { label: "group_cores", views: ["Update", "Cores", "Core Sources"] },
   {
     label: "group_card",

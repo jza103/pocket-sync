@@ -52,6 +52,8 @@ pub struct ServerConfig {
     /// Exit the process this long after the last browser tab disconnects.
     pub idle_exit: Option<Duration>,
     pub on_exit: Arc<dyn Fn() + Send + Sync>,
+    /// Returns a reason to stay open (e.g. downloads still running) or None.
+    pub keep_alive: Arc<dyn Fn() -> Option<String> + Send + Sync>,
     pub upload_dir: PathBuf,
 }
 
@@ -104,21 +106,45 @@ pub async fn start(config: ServerConfig) -> std::io::Result<(RunningServer, toki
 
     if let Some(idle) = config.idle_exit {
         let on_exit = config.on_exit.clone();
+        let keep_alive = config.keep_alive.clone();
+        let clients = clients.clone();
         tokio::spawn(async move {
-            // Give the browser time to open the first time.
-            tokio::time::sleep(Duration::from_secs(60)).await;
+            // Wait for the browser to connect the first time (up to a minute).
+            let mut waited = Duration::ZERO;
+            while clients.load(Ordering::SeqCst) == 0 && waited < Duration::from_secs(60) {
+                tokio::time::sleep(Duration::from_millis(500)).await;
+                waited += Duration::from_millis(500);
+            }
             let mut idle_for = Duration::ZERO;
+            let mut said_waiting = false;
+            let mut said_closing = false;
             loop {
                 tokio::time::sleep(Duration::from_secs(1)).await;
-                if clients.load(Ordering::SeqCst) == 0 {
-                    idle_for += Duration::from_secs(1);
-                    if idle_for >= idle {
-                        info!("No browser windows connected, exiting");
-                        on_exit();
-                        std::process::exit(0);
-                    }
-                } else {
+                if clients.load(Ordering::SeqCst) > 0 {
                     idle_for = Duration::ZERO;
+                    said_waiting = false;
+                    said_closing = false;
+                    continue;
+                }
+                if let Some(reason) = keep_alive() {
+                    if !said_waiting {
+                        println!("  The browser window was closed. {reason}");
+                        println!("  This window closes by itself when that's done.");
+                        said_waiting = true;
+                    }
+                    idle_for = Duration::ZERO;
+                    continue;
+                }
+                if !said_closing {
+                    println!("  The browser window was closed; closing in {} seconds.", idle.as_secs());
+                    println!("  Open {} again to keep using the app.", "the link above");
+                    said_closing = true;
+                }
+                idle_for += Duration::from_secs(1);
+                if idle_for >= idle {
+                    info!("No browser windows connected, exiting");
+                    on_exit();
+                    std::process::exit(0);
                 }
             }
         });

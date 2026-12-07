@@ -4,6 +4,7 @@ import { fuzzy } from "fast-fuzzy"
 type Other = {
   onlyUpdates?: boolean
   category?: string
+  onlySaveStates?: boolean
 }
 
 const SearchContext = React.createContext<{

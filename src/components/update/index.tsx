@@ -35,20 +35,15 @@ import { MainPlatformForCoreSelectorFamily } from "../../jotai/platforms/selecto
 import "./index.css"
 import { PocketSyncConfigSelector } from "../../jotai/config/selectors"
 import { confirm } from "../../host/dialog"
-import { invokeInstallAndUpdateCores } from "../../utils/invokes"
+import { useInstallCore } from "../../hooks/useInstallCore"
+import { SaveStatesBadge } from "../cores/item"
 import { OnlyLoadsWhenShown } from "../../utils/onlyLoadsWhenShown"
-import { UpdateModal } from "./modal"
 import { InstalledCoreImage, NotInstalledCoreImage } from "./shared"
 import {
   updateFilterDefaultsAtom,
   UpdateFilterOptions,
 } from "../../jotai/update/atom"
 import { OtherFilterType, UpdateControls } from "./controls"
-import {
-  keepPlatformDataAtom,
-  turboDownloadsAtom,
-  githubTokenAtom,
-} from "../../jotai/settings/atoms"
 import { currentViewAtom } from "../../jotai/view/atoms"
 
 export const Update = () => {
@@ -68,7 +63,8 @@ export const Update = () => {
     updateFilterDefaultsOptions.otherFilters
   )
 
-  const [showingModal, setShowingModal] = useState(false)
+  const setViewAndSubview = useSetAtom(currentViewAtom)
+  const showingModal = false
 
   const contextValue = useMemo(
     () => ({
@@ -112,10 +108,11 @@ export const Update = () => {
         </Suspense>
       )}
 
-      {showingModal && <UpdateModal onClose={() => setShowingModal(false)} />}
       <UpdateOptions
         listElement={listRef}
-        onStart={() => setShowingModal(true)}
+        onStart={() =>
+          setViewAndSubview({ view: "Downloads", selected: null })
+        }
       />
     </div>
   )
@@ -134,9 +131,7 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
   }>({ install: [], update: [] })
 
   const config = useAtomValue(PocketSyncConfigSelector)
-  const turboDownloads = useAtomValue(turboDownloadsAtom)
-  const githubToken = useAtomValue(githubTokenAtom)
-  const keepPlatformData = useAtomValue(keepPlatformDataAtom)
+  const { installCore } = useInstallCore()
 
   const startCallback = useCallback(async () => {
     if (config.archive_url === "" || config.archive_url === null) {
@@ -150,23 +145,12 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
       if (!confirmNoArchiveUrl) return
     }
 
+    // Each core becomes its own background download (see Downloads).
+    for (const core of [...selectedCores.update, ...selectedCores.install]) {
+      await installCore(core)
+    }
     onStart()
-
-    await invokeInstallAndUpdateCores({
-      installList: selectedCores.install,
-      updateList: selectedCores.update,
-      options: {
-        include_alternate_files: !config.skipAlternateAssets,
-        retain_platform_files: keepPlatformData.enabled,
-        archive_url: config.archive_url ?? undefined,
-        fast_downloads: turboDownloads.enabled,
-        github_token: githubToken.value,
-      },
-    })
-
-    // shouldn't need to do this but the observer might break when the list suspends
-    setSelectedCores({ install: [], update: [] })
-  }, [config, selectedCores, keepPlatformData, turboDownloads, githubToken])
+  }, [config, selectedCores, installCore])
 
   // bad React but I don't care,
   // can't think of a better way to have each core item manage wether it's hidden or shown
@@ -292,7 +276,7 @@ const InstalledCoreItem = ({
   const filterContext = use(UpdateFilterContext)
   const setViewAndSubview = useSetAtom(currentViewAtom)
 
-  const { name, authorName, authorImageUrl, lastUpdatedDate, category } =
+  const { name, authorName, authorImageUrl, lastUpdatedDate, category, sleep } =
     useMemo(() => {
       const foundCore = coreInventory.cores.data.find((c) => c.id === coreName)
       if (!foundCore) throw new Error("huh")
@@ -307,6 +291,7 @@ const InstalledCoreItem = ({
         ),
         version: foundCore.releases[0].core.metadata.version,
         category: platformInfo?.platform.category ?? "",
+        sleep: foundCore.releases[0].core.framework?.sleep_supported === true,
       }
     }, [coreInfo, platformInfo])
 
@@ -330,7 +315,10 @@ const InstalledCoreItem = ({
           <InstalledCoreImage coreName={coreName} />
         </OnlyLoadsWhenShown>
       </Suspense>
-      <div className="update__list-item-name">{name}</div>
+      <div className="update__list-item-name">
+        {name}
+        {sleep && <SaveStatesBadge inline />}
+      </div>
       <div className="update__list-item-author">
         <img className="update__list-item-author-image" src={authorImageUrl} />
         <div className="update__list-item-author-name">{authorName}</div>
@@ -364,6 +352,7 @@ const NotInstalledCoreItem = ({ coreName }: { coreName: string }) => {
     version,
     requiresLicense,
     category,
+    sleep,
   } = useMemo(() => {
     const foundCore = coreInventory.cores.data.find((c) => c.id === coreName)
     if (!foundCore) throw new Error("huh")
@@ -382,6 +371,7 @@ const NotInstalledCoreItem = ({ coreName }: { coreName: string }) => {
       version: foundCore.releases[0].core.metadata.version,
       requiresLicense: foundCore.releases[0].requires_license,
       category: foundMainPlatform?.category || "",
+      sleep: foundCore.releases[0].core.framework?.sleep_supported === true,
     }
   }, [coreName])
 
@@ -417,7 +407,10 @@ const NotInstalledCoreItem = ({ coreName }: { coreName: string }) => {
       <Suspense>
         <NotInstalledCoreImage coreName={coreName} />
       </Suspense>
-      <div className="update__list-item-name">{name}</div>
+      <div className="update__list-item-name">
+        {name}
+        {sleep && <SaveStatesBadge inline />}
+      </div>
       <div className="update__list-item-author">
         <img className="update__list-item-author-image" src={authorImageUrl} />
         <div className="update__list-item-author-name">{authorName}</div>

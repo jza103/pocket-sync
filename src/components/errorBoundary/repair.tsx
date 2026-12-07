@@ -1,6 +1,6 @@
 import React, { ReactElement, useCallback, useMemo, useState } from "react"
 import { PlatformId } from "../../types"
-import { useInstallCore } from "../../hooks/useInstallCore"
+import { useInstallCoreWithConfirm as useInstallCore } from "../../hooks/useInstallCoreWithConfirm"
 import { CoresForPlatformSelectorFamily } from "../../jotai/platforms/selectors"
 import { DownloadURLSelectorFamily } from "../../jotai/inventory/selectors"
 import { usePreventGlobalZipInstallModal } from "../../hooks/usePreventGlobalZipInstall"

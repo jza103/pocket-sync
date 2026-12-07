@@ -27,6 +27,9 @@ import { useAtomCallback } from "jotai/utils"
 import { aiCheckAtom } from "../../../jotai/cores/atoms"
 import { Details } from "../../shared/details"
 import { AIReport } from "./aiReport"
+import { SupportsBubble } from "./supportsBubble"
+import { CoreDownloadStatus } from "../../downloads/coreStatus"
+import { GameFileTypes } from "./gameFileTypes"
 
 type NotInstalledCoreInfoProps = {
   onBack: () => void
@@ -92,6 +95,7 @@ export const NotInstalledCoreInfo = ({
           )}
         </Controls>
       )}
+      <CoreDownloadStatus coreName={coreName} />
       {!inventoryItem && <div>{t("not_in_inventory", { coreName })}</div>}
       {inventoryItem && (
         <>
@@ -181,6 +185,34 @@ export const NotInstalledCoreInfo = ({
                 {date_release}
               </div>
             </div>
+            {latestRelease && (
+              <div className="core-info__info-row">
+                <strong>
+                  {t("supports")}
+                  {":"}
+                </strong>
+                <div className="core-info__supports-bubbles">
+                  <SupportsBubble
+                    supports={latestRelease.core.framework.sleep_supported}
+                  >
+                    {t("supports_items.save_states_and_sleep")}
+                  </SupportsBubble>
+                  <SupportsBubble
+                    supports={latestRelease.core.framework.dock?.supported}
+                  >
+                    {t("supports_items.dock")}
+                  </SupportsBubble>
+                  <SupportsBubble
+                    supports={latestRelease.core.framework.dock?.analog_output}
+                  >
+                    {t("supports_items.dock_dac")}
+                  </SupportsBubble>
+                </div>
+              </div>
+            )}
+            {latestRelease && (
+              <GameFileTypes slots={latestRelease.data.data_slots} />
+            )}
             {showAIReport && (
               <div className="core-info__info-row">
                 <Details

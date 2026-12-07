@@ -138,7 +138,8 @@
       "title": "Analogizer Config",
       "video": "Analog Video",
       "snac": "SNAC Controllers"
-    }
+    },
+    "file_types": "Game files"
   },
   "core_info_required_files": {
     "close": "Close",
@@ -168,11 +169,14 @@
       "sort_options": {
         "name": "Name",
         "last_update": "Last update"
-      }
+      },
+      "save_states": "Save states / sleep only"
     },
     "install_tip": "You can also install cores (or anything else in a zip) by dragging the .zip into this window",
     "installed": "Installed ({count})",
-    "not_installed": "Available ({count})"
+    "not_installed": "Available ({count})",
+    "save_states_badge": "Save states",
+    "save_states_tip": "This core supports save states and sleep mode"
   },
   "error": {
     "report": "You can report this via GitHub include the text below & whatever you just did",
@@ -242,8 +246,11 @@
       "search": "Search"
     },
     "item": {
-      "game_count": "{count, plural, =0 {No Games} one {# Game} other {# Games}}"
-    }
+      "game_count": "{count, plural, =0 {No Games} one {# Game} other {# Games}}",
+      "accepts": "Accepts",
+      "accepts_tip": "File types this core can load. Click to open its games folder."
+    },
+    "intro": "Click a core to open the folder its games go in. Each one shows the file types it accepts."
   },
   "image_editor": {
     "cancel": "Cancel",
@@ -281,7 +288,8 @@
     "group_card": "On the card",
     "group_maintenance": "Maintenance",
     "card": "Card",
-    "switch_card": "Switch card"
+    "switch_card": "Switch card",
+    "downloads": "Downloads"
   },
   "update": {
     "overview": "{install_count, plural, =0 {No installed cores} one {# installed core} other {# installed cores}}, {update_count, plural, =0 {no updatable cores} one {# updatable core} other {# updatable cores}}, and {not_installed_count, plural, =0 {no installable cores} one {# installable core} other {# installable cores}}",
@@ -441,7 +449,12 @@
   },
   "news_feed": {
     "last_updated": "Last updated <1></1>",
-    "updates_from": "Updates from the <1>OpenFPGA Library</1>"
+    "updates_from": "Updates from the <1>OpenFPGA Library</1>",
+    "kind": {
+      "new": "New",
+      "update": "Update"
+    },
+    "show_more": "Show more ({count} older)"
   },
   "platform_info": {
     "controls": {
@@ -792,5 +805,44 @@
     "intro": "Search GitHub for cores and forks that aren't in the openFPGA Library, for example \"snes save states\".",
     "placeholder": "What are you looking for? e.g. snes",
     "alternatives": "Other versions of this core"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "intro": "Core installs and required files download in the background, so you can keep using the app. Pick where they go.",
+    "where_title": "Where new downloads go",
+    "dest_card": "Straight to the card",
+    "dest_card_text": "Each download is written to the Pocket's SD card as soon as it finishes.",
+    "dest_queue": "Queue on this PC, push later",
+    "dest_queue_text": "Downloads are kept in a folder on your PC. Push them to the card in one go when you're ready.",
+    "queue_folder": "Queue folder:",
+    "change": "Change…",
+    "use_default": "Use default",
+    "pick_queue_folder": "Choose a folder on your PC for queued downloads",
+    "queue_title": "Waiting on your PC: {count, plural, one {# item} other {# items}} ({size})",
+    "queue_text": "{files, plural, one {# file is} other {# files are}} ready to copy to the card. They're removed from your PC once they're on the card.",
+    "open_folder": "Open folder",
+    "discard": "Discard",
+    "discard_confirm": "Delete everything waiting in the queue folder? Nothing on the card changes.",
+    "push": "Push to card",
+    "pushing": "Pushing to card…",
+    "push_task": "Push queue to card",
+    "activity": "Activity",
+    "clear_finished": "Clear finished",
+    "nothing_yet": "Nothing downloaded yet. Install or update a core and it shows up here.",
+    "cancel": "Cancel",
+    "to_card": "To card",
+    "to_queue": "To PC queue",
+    "open_downloads": "Open Downloads",
+    "more_waiting": "{count, plural, one {# more waiting} other {# more waiting}}",
+    "queue_ready": "Queue ready to push",
+    "queue_ready_detail": "{count, plural, one {# item} other {# items}}, {size}",
+    "added": "Added to Downloads",
+    "status": {
+      "waiting": "Waiting",
+      "running": "Working",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    }
   }
 }

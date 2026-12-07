@@ -26,6 +26,8 @@ import { Loader } from "../../loader"
 import { SponsorLinks } from "./sponsorLinks"
 import { RequiredFiles } from "./requiredFiles"
 import { LoadRequiredFiles } from "./loadRequiredFiles"
+import { CoreDownloadStatus } from "../../downloads/coreStatus"
+import { InstalledGameFileTypes } from "./gameFileTypes"
 import { ErrorBoundary } from "../../errorBoundary"
 import { AuthorTag } from "../../shared/authorTag"
 import { CoreInputs } from "./coreInputs"
@@ -118,6 +120,7 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
           <DownloadButton coreName={coreName} />
         </Suspense>
       </Controls>
+      <CoreDownloadStatus coreName={coreName} />
 
       {requiredFilesOpen && (
         <Suspense
@@ -289,6 +292,10 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
             </SupportsBubble>
           </div>
         </div>
+
+        <Suspense>
+          <InstalledGameFileTypes coreName={coreName} />
+        </Suspense>
 
         <div className="core-info__info-row">
           <strong>

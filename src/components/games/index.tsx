@@ -76,6 +76,7 @@ export const Games = () => {
           {t("controls.category")}
         </ControlsSelect>
       </Controls>
+      <p className="games__intro">{t("intro")}</p>
       <SearchContextProvider
         query={searchQuery}
         other={{ category: filterCategory }}
