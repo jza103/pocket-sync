@@ -176,7 +176,18 @@ pub fn scan(root: &Path, skip: &[PathBuf]) -> OrphanScan {
         if is_hidden(&core) {
             continue;
         }
-        match read_platform_ids(&root.join("Cores").join(&core).join("core.json")) {
+        let core_json = root.join("Cores").join(&core).join("core.json");
+        if !core_json.exists() {
+            // A half-removed core: nothing can use it, so offer to remove it.
+            out.items.push(dir_item(
+                root,
+                &root.join("Cores").join(&core),
+                OrphanRisk::CoreFiles,
+                format!("Broken core folder for {core} (no core.json)"),
+            ));
+            continue;
+        }
+        match read_platform_ids(&core_json) {
             Some(ids) => platforms.extend(ids.into_iter().map(|i| i.to_lowercase())),
             None => out.unreadable_cores.push(core.clone()),
         }

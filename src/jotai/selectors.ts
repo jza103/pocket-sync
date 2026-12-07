@@ -6,6 +6,7 @@ import {
   invokeFindCleanableFiles,
   invokeFolderSize,
   invokeListFolders,
+  invokeListInstalledCores,
   invokeReadBinaryFile,
   invokeWalkDirListFiles,
 } from "../utils/invokes"
@@ -36,7 +37,9 @@ export const DataJSONSelectorFamily = atomFamily<
 export const coresListSelector = keepPreviousOrSuspend(
   atom<Promise<string[]>>(async (get) => {
     get(fsWatchAtomFamily("Cores"))
-    return await invokeListFolders("Cores")
+    // Only folders with a core.json count, so a half-removed core can't
+    // break the views that read it.
+    return await invokeListInstalledCores()
   }),
   deepEqual
 )

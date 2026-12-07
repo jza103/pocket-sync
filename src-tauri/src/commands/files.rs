@@ -49,7 +49,7 @@ pub async fn read_text_file(
     state: bridge::State<'_, PocketSyncState>,
     path: &str,
     app_handle: bridge::AppHandle,
-) -> Result<String, ()> {
+) -> Result<String, String> {
     debug!("Command: read_text_file - {path}");
     let pocket_path = state.0.pocket_path.read().await;
     let path = pocket_path.join(path);
@@ -62,13 +62,36 @@ pub async fn read_text_file(
     } else {
         tokio::fs::File::open(&path).await
     }
-    .expect(&format!("no file found: {:?}", &path));
+    .map_err(|e| format!("Couldn't open {}: {e}", path.display()))?;
 
     let mut file_contents = String::new();
     f.read_to_string(&mut file_contents)
         .await
-        .expect(&format!("failed to read file: {:?}", path));
+        .map_err(|e| format!("Couldn't read {}: {e}", path.display()))?;
     Ok(file_contents)
+}
+
+/// Folders in Cores/ that hold a core.json (a half-removed core folder
+/// shouldn't count as installed).
+#[bridge::command]
+pub async fn list_installed_cores(state: bridge::State<'_, PocketSyncState>) -> Result<Vec<String>, String> {
+    let root = state.0.pocket_path.read().await.join("Cores");
+    let mut out = Vec::new();
+    let mut rd = match tokio::fs::read_dir(&root).await {
+        Ok(rd) => rd,
+        Err(_) => return Ok(out),
+    };
+    while let Ok(Some(e)) = rd.next_entry().await {
+        let name = e.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        if tokio::fs::try_exists(e.path().join("core.json")).await.unwrap_or(false) {
+            out.push(name);
+        }
+    }
+    out.sort();
+    Ok(out)
 }
 
 #[bridge::command]

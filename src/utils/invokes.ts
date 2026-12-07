@@ -77,10 +77,27 @@ export const invokeFileExists = async (path: string) =>
     path,
   })
 
-export const invokeUninstallCore = async (coreName: string) =>
+export const invokeUninstallCore = async (
+  coreName: string,
+  everything = false
+) =>
   invoke<boolean>("uninstall_core", {
     coreName,
+    everything,
   })
+
+export type UninstallItem = {
+  path: string
+  kind: "core" | "config" | "games" | "saves" | "platform"
+  size: number
+  fileCount: number
+}
+
+export const invokeUninstallPreview = (coreName: string, everything: boolean) =>
+  invoke<UninstallItem[]>("uninstall_preview", { coreName, everything })
+
+export const invokeListInstalledCores = () =>
+  invoke<string[]>("list_installed_cores")
 
 export const invokeBackupSaves = async (
   savePaths: string[],

@@ -27,6 +27,7 @@ import { SponsorLinks } from "./sponsorLinks"
 import { RequiredFiles } from "./requiredFiles"
 import { LoadRequiredFiles } from "./loadRequiredFiles"
 import { CoreDownloadStatus } from "../../downloads/coreStatus"
+import { UninstallModal } from "../../uninstall"
 import { InstalledGameFileTypes } from "./gameFileTypes"
 import { ErrorBoundary } from "../../errorBoundary"
 import { AuthorTag } from "../../shared/authorTag"
@@ -66,7 +67,7 @@ type CoreInfoProps = {
 
 export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
   const coreInfo = useSmoothedAtomValue(CoreInfoSelectorFamily(coreName))
-  const uninstall = useUninstallCore()
+  const { uninstall, uninstalling, close: closeUninstall } = useUninstallCore()
   const inventoryItem = useInventoryItem(coreName)
   const config = useAtomValue(PocketSyncConfigSelector)
 
@@ -121,6 +122,16 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
         </Suspense>
       </Controls>
       <CoreDownloadStatus coreName={coreName} />
+      {uninstalling && (
+        <UninstallModal
+          coreName={uninstalling}
+          onClose={closeUninstall}
+          onDone={() => {
+            closeUninstall()
+            onBack()
+          }}
+        />
+      )}
 
       {requiredFilesOpen && (
         <Suspense

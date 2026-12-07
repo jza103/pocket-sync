@@ -1,26 +1,9 @@
-import { useCallback } from "react"
-import { ask } from "../host/dialog"
-import { invokeUninstallCore } from "../utils/invokes"
-import { useTranslation } from "react-i18next"
+import { useCallback, useState } from "react"
 
+/** Opens the uninstall dialog for a core (see components/uninstall). */
 export const useUninstallCore = () => {
-  const { t } = useTranslation("uninstall_core")
-
-  return useCallback(
-    async (coreName: string) => {
-      const sure = await ask(t("confirm_text"), {
-        title: t("confirm_title"),
-        kind: "warning",
-      })
-
-      if (!sure) return
-
-      const success = await invokeUninstallCore(coreName)
-
-      if (success) {
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-      }
-    },
-    [t]
-  )
+  const [uninstalling, setUninstalling] = useState<string | null>(null)
+  const uninstall = useCallback((coreName: string) => setUninstalling(coreName), [])
+  const close = useCallback(() => setUninstalling(null), [])
+  return { uninstall, uninstalling, close }
 }

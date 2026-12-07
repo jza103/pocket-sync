@@ -347,6 +347,8 @@ fn main() {
             commands::files::read_text_file,
             commands::files::save_file,
             commands::cores::uninstall_core,
+            commands::cores::uninstall_preview,
+            commands::files::list_installed_cores,
             commands::archive::install_archive_files,
             commands::files::file_exists,
             commands::saves::backup_saves,

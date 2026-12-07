@@ -179,7 +179,7 @@
     "save_states_tip": "This core supports save states and sleep mode"
   },
   "error": {
-    "report": "You can report this via GitHub include the text below & whatever you just did",
+    "report": "Something went wrong. Try Retry first. If it keeps happening, copy the text below so it can be looked into.",
     "retry": "Retry",
     "title": "Error",
     "repair": {
@@ -694,7 +694,26 @@
   },
   "uninstall_core": {
     "confirm_text": "This will remove the core, but not any games, saves, library data, or platform information. Are you sure?",
-    "confirm_title": "Uninstall Core"
+    "confirm_title": "Uninstall Core",
+    "title": "Uninstall {core}",
+    "core_only": "Just the core",
+    "core_only_text": "Removes the core and its own settings and files. Your games and saves stay.",
+    "everything": "Remove everything",
+    "everything_text": "Also removes this core's saves and save states, plus games and platform files that no other installed core uses.",
+    "checking": "Checking what's on the card…",
+    "nothing": "Nothing left to remove.",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "kind": {
+      "core": "Core",
+      "config": "Settings",
+      "games": "Games",
+      "saves": "Saves",
+      "platform": "Platform"
+    },
+    "user_data_warning": "This deletes games and saves listed above for good. Back them up first if you might want them.",
+    "cancel": "Cancel",
+    "remove": "Remove ({size})",
+    "removing": "Removing…"
   },
   "zip_install": {
     "grouped_files": {

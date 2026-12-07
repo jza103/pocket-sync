@@ -1,0 +1,108 @@
+.uninstall {
+  width: min(720px, 92vw);
+  height: fit-content;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uninstall h2 {
+  margin: 0;
+}
+
+.uninstall__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.uninstall__choice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--border-colour);
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  > span > span {
+    color: var(--muted-text);
+    font-size: 0.85rem;
+  }
+}
+
+.uninstall__choice--on {
+  border-color: var(--accent-colour);
+  background: color-mix(in srgb, var(--accent-colour), transparent 88%);
+}
+
+.uninstall__list {
+  max-height: 40vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uninstall__item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface-colour);
+  font-size: 0.85rem;
+
+  code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.uninstall__kind {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--muted-text);
+}
+
+.uninstall__item--games .uninstall__kind,
+.uninstall__item--saves .uninstall__kind {
+  color: var(--orange-colour);
+}
+
+.uninstall__size {
+  color: var(--muted-text);
+  white-space: nowrap;
+}
+
+.uninstall__warning {
+  color: var(--orange-colour);
+  font-size: 0.9rem;
+}
+
+.uninstall__error {
+  color: var(--red-colour);
+  font-size: 0.9rem;
+}
+
+.uninstall__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .uninstall__choices {
+    grid-template-columns: 1fr;
+  }
+}
