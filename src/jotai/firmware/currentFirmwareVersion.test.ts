@@ -1,6 +1,5 @@
-// @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest"
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks"
+import { mockInvoke } from "../../host/transport"
 import { createStore } from "jotai"
 import { currentFirmwareVersionSelector } from "./selectors"
 
@@ -19,13 +18,13 @@ const cardAnaloguePocketJSON = {
 }
 
 const mockAnaloguePocketJSON = (json: unknown) =>
-  mockIPC((cmd) => {
+  mockInvoke((cmd) => {
     if (cmd === "read_text_file") return JSON.stringify(json)
-    throw new Error(`Unexpected IPC call: ${cmd}`)
+    throw new Error(`Unexpected call: ${cmd}`)
   })
 
 afterEach(() => {
-  clearMocks()
+  mockInvoke(null)
 })
 
 describe("currentFirmwareVersionSelector", () => {

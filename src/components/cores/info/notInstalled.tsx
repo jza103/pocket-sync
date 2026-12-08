@@ -2,6 +2,7 @@ import { Suspense, useCallback, useMemo } from "react"
 
 import { useInstallCore } from "../../../hooks/useInstallCore"
 import { useInventoryItem } from "../../../hooks/useInventoryItem"
+import { CoreAlternatives } from "../../discover/coreAlternatives"
 import {
   DownloadURLSelectorFamily,
   PlatformInventoryImageSelectorFamily,
@@ -19,13 +20,16 @@ import { AnalogizerIcon } from "../icons/AnalogizerIcon"
 import { DownloadCount } from "./downloadCounts"
 import { PocketSyncConfigSelector } from "../../../jotai/config/selectors"
 import { useUpdateConfig } from "../../settings/hooks/useUpdateConfig"
-import { confirm } from "@tauri-apps/plugin-dialog"
+import { confirm } from "../../../host/dialog"
 import { InstallOlderVersion } from "./installOlderVersion"
 import { useAtomValue } from "jotai"
 import { useAtomCallback } from "jotai/utils"
 import { aiCheckAtom } from "../../../jotai/cores/atoms"
 import { Details } from "../../shared/details"
 import { AIReport } from "./aiReport"
+import { SupportsBubble } from "./supportsBubble"
+import { CoreDownloadStatus } from "../../downloads/coreStatus"
+import { GameFileTypes } from "./gameFileTypes"
 
 type NotInstalledCoreInfoProps = {
   onBack: () => void
@@ -91,6 +95,7 @@ export const NotInstalledCoreInfo = ({
           )}
         </Controls>
       )}
+      <CoreDownloadStatus coreName={coreName} />
       {!inventoryItem && <div>{t("not_in_inventory", { coreName })}</div>}
       {inventoryItem && (
         <>
@@ -180,6 +185,34 @@ export const NotInstalledCoreInfo = ({
                 {date_release}
               </div>
             </div>
+            {latestRelease && (
+              <div className="core-info__info-row">
+                <strong>
+                  {t("supports")}
+                  {":"}
+                </strong>
+                <div className="core-info__supports-bubbles">
+                  <SupportsBubble
+                    supports={latestRelease.core.framework.sleep_supported}
+                  >
+                    {t("supports_items.save_states_and_sleep")}
+                  </SupportsBubble>
+                  <SupportsBubble
+                    supports={latestRelease.core.framework.dock?.supported}
+                  >
+                    {t("supports_items.dock")}
+                  </SupportsBubble>
+                  <SupportsBubble
+                    supports={latestRelease.core.framework.dock?.analog_output}
+                  >
+                    {t("supports_items.dock_dac")}
+                  </SupportsBubble>
+                </div>
+              </div>
+            )}
+            {latestRelease && (
+              <GameFileTypes slots={latestRelease.data.data_slots} />
+            )}
             {showAIReport && (
               <div className="core-info__info-row">
                 <Details
@@ -199,6 +232,11 @@ export const NotInstalledCoreInfo = ({
                 />
               </div>
             )}
+            <CoreAlternatives
+              coreName={coreName}
+              inventoryItem={inventoryItem}
+              platformIds={inventoryItem.releases[0]?.core.metadata.platform_ids ?? []}
+            />
             {inventoryItem.repository.platform === "github" && (
               <Releases inventoryItem={inventoryItem} />
             )}

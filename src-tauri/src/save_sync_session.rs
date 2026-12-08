@@ -1,9 +1,9 @@
 use mister_saves_sync::{FoundSave, MiSTerSaveSync, SaveSyncer};
 use serde::{Deserialize, Serialize};
 use std::{error::Error, io::Read, path::PathBuf, sync::Arc};
-use tauri::Emitter;
-use tauri::Listener;
-use tauri::WebviewWindow;
+use bridge::Emitter;
+use bridge::Listener;
+use bridge::WebviewWindow;
 use tokio::{
     sync::{broadcast, mpsc},
     task,

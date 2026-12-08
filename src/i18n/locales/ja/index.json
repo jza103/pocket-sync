@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "新しい Pocket ファームウェア v{version} が利用可能です",
     "update_available": "アップデートが利用可能です! {version}",
     "sponsor_link": "GitHubで {count, number} 人と一緒にスポンサーになろう",
@@ -8,7 +8,7 @@
     "close_changelog": "近い"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Pocket / SD Card に接続",
     "not_pocket_tip": "このフォルダに Pocket システムファイルが存在しないようです、SD Card を少なくとも一度 Pocket に挿入する必要があります"
   },
@@ -228,11 +228,10 @@
     "palettes": "Palettes",
     "games": "Games",
     "platforms": "Platforms",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Pocket Manager",
     "save_states": "Save States",
     "saves": "Saves",
     "screenshots": "Screenshots",
-    "plugins": "プラグイン",
     "settings": "Settings"
   },
   "plugins": {

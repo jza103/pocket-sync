@@ -1,4 +1,4 @@
-import { sep } from "@tauri-apps/api/path"
+import { sep } from "../../host/path"
 import {
   invokeFileExists,
   invokeFileMetadata,
@@ -9,7 +9,7 @@ import {
 import { fsWatchAtomFamily } from "../fileSystem/atoms"
 import { Atom, atom } from "jotai"
 import { atomFamilyDeepEqual } from "../../utils/jotai"
-import { path } from "@tauri-apps/api"
+import { path } from "../../host/path"
 import { MROMInfo } from "../../types"
 
 export const instancePackagerCoresListSelector = atom<Promise<string[]>>(

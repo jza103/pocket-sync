@@ -5,7 +5,7 @@
 }
 
 .cores__info-blurb {
-  background-color: var(--info-colour);
+  background-color: var(--surface-colour);
   padding: 10px;
   display: flex;
   gap: 5px;
@@ -46,7 +46,7 @@
   top: 0;
   margin: 2px;
   font-size: 1.45rem;
-  /*font-family: GamePocket, sans-serif;*/
+  /*font-family: var(--heading-font);*/
   font-weight: bold;
   text-shadow: 0 0 4px rgba(0, 0, 0, 1);
 }
@@ -57,10 +57,19 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-colour);
+  background-color: var(--surface-colour);
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 
   &:hover,
   &:focus {
-    transform: scale(1.1);
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent-colour), transparent 40%);
+    box-shadow: var(--shadow);
   }
 }
 
@@ -107,4 +116,68 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.games__accepts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted-text);
+}
+
+.games__intro {
+  color: var(--muted-text);
+  text-align: left;
+  margin: 4px 16px 12px;
+}
+
+.cores__save-states {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--green-colour);
+  border: 1px solid color-mix(in srgb, var(--green-colour), transparent 50%);
+  background: color-mix(in srgb, var(--green-colour), transparent 88%);
+}
+
+.cores__save-states--inline {
+  margin: 0 0 0 8px;
+  vertical-align: middle;
+}
+
+.cores__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 6px;
+
+  .cores__save-states {
+    margin-top: 0;
+  }
+}
+
+.cores__rank {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--muted-text);
+  border: 1px solid var(--border-colour);
+  white-space: nowrap;
+}
+
+.cores__rank--top {
+  color: var(--orange-colour);
+  border-color: color-mix(in srgb, var(--orange-colour), transparent 50%);
+  background: color-mix(in srgb, var(--orange-colour), transparent 88%);
 }

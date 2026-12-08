@@ -3,8 +3,8 @@
 }
 
 .settings__items {
-  padding: 0 20px;
-  margin-bottom: 149px;
+  padding: 10px 20px;
+  max-width: 900px;
 }
 
 .settings__ramble {
@@ -15,7 +15,9 @@
 }
 
 .settings__row {
-  margin-bottom: 40px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-colour);
 
   & input[type="text"],
   & select {
@@ -25,7 +27,8 @@
 }
 
 .settings__row-title {
-  border-bottom: solid grey 1px;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
 }
 
 .settings__text-input-and-save {
@@ -34,25 +37,20 @@
 }
 
 .settings__info {
-  background-color: var(--info-colour);
-  width: calc(100% + 20px);
-  max-height: fit-content;
-  justify-self: flex-end;
-  text-align: left;
-  padding: 0 20px;
-  box-sizing: border-box;
-  position: fixed;
-  bottom: 0;
-  left: var(--sidebar-width);
+  color: var(--muted-text);
+  font-size: 0.85rem;
+  padding: 0 30px 30px;
+  max-width: 900px;
 }
 
 .settings__checkbox {
-  font-size: 1.25rem;
+  font-size: 1rem;
+  background-color: var(--surface-colour);
   display: flex;
   gap: 10px;
   align-items: center;
-  border: 1px solid grey;
-  border-radius: 5px;
+  border: 1px solid var(--border-colour);
+  border-radius: var(--radius);
   justify-content: space-between;
   padding: 10px;
   width: 80%;

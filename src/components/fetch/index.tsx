@@ -16,7 +16,7 @@ import { comparePaths } from "../../utils/comparePaths"
 import { splitAsPath } from "../../utils/splitAsPath"
 import { archiveBumpAtom } from "../../jotai/archive/atoms"
 import { useUpdateConfig } from "../settings/hooks/useUpdateConfig"
-import { confirm } from "@tauri-apps/plugin-dialog"
+import { confirm } from "../../host/dialog"
 import { useTranslation } from "react-i18next"
 import { ControlsButton } from "../controls/inputs/button"
 import { ProgressLoader, ProgressLoaderInner } from "../loader/progress"
@@ -78,6 +78,10 @@ export const Fetch = () => {
         </ControlsButton>
       </Controls>
       {newFetchOpen && <NewFetch onClose={() => setNewFetchOpen(false)} />}
+      <div className="fetch__intro">
+        <p>{t("intro")}</p>
+        {list.length === 0 && <p>{t("intro_empty")}</p>}
+      </div>
       <div className="fetch__list">
         {list.map((item, index) => {
           switch (item.type) {

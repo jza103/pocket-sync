@@ -1,7 +1,7 @@
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, time::Instant};
-use tauri::Emitter;
+use bridge::Emitter;
 use tokio::io::AsyncWriteExt;
 
 use crate::{hashes::md5_for_file, progress::ProgressEvent, util::progress_download};
@@ -46,7 +46,7 @@ pub async fn get_release_notes(version: &str) -> Result<FirmwareDetails, reqwest
 pub async fn download_firmware_file(
     url: &str,
     path: &PathBuf,
-    window: &tauri::Window,
+    window: &bridge::Window,
 ) -> Result<()> {
     let response = reqwest::get(url).await?;
     let mut last_message = Instant::now();

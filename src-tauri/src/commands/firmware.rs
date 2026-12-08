@@ -5,25 +5,25 @@ use crate::{
 };
 use log::debug;
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn get_firmware_versions_list() -> Result<Vec<FirmwareListItem>, AppError> {
     debug!("Command: get_firmware_versions_list");
     Ok(firmware::get_firmware_json().await?)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn get_firmware_release_notes(version: &str) -> Result<FirmwareDetails, AppError> {
     debug!("Command: get_firmware_release_notes");
     Ok(firmware::get_release_notes(version).await?)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn download_firmware(
     url: &str,
     md5: &str,
     file_name: &str,
-    state: tauri::State<'_, PocketSyncState>,
-    window: tauri::Window,
+    state: bridge::State<'_, PocketSyncState>,
+    window: bridge::Window,
 ) -> Result<bool, AppError> {
     debug!("Command: download_firmware");
     let pocket_path = state.0.pocket_path.read().await;

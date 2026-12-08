@@ -10,11 +10,12 @@
 .saves__none {
   width: 100%;
   height: calc(100vh - var(--controls-height));
-  font-size: 3rem;
+  font-size: 1.3rem;
+  color: var(--muted-text);
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: GamePocket;
+  font-family: var(--heading-font);
   font-smooth: never;
   -webkit-font-smoothing: none;
   text-align: center;

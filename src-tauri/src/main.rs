@@ -1,26 +1,17 @@
-#![cfg_attr(
-    all(not(debug_assertions), target_os = "windows"),
-    windows_subsystem = "windows"
-)]
 
 use checks::{check_if_folder_looks_like_pocket, connection_task};
-use extism::CancelHandle;
 use file_locks::FileLocks;
 use install_zip::start_zip_task;
 use job_id::{Job, JobState};
-use log::{LevelFilter, debug, trace};
+use log::{debug, trace};
 use root_files::RootFile;
 use save_sync_session::start_mister_save_sync_session;
 use saves_zip::SaveZipFile;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::vec;
-use tauri::{App, Emitter, Manager, RunEvent};
-use tauri_plugin_dialog::DialogExt;
-use tauri_plugin_log::{Target, TargetKind};
-use tokio::sync::{Mutex, RwLock};
+use bridge::{Emitter, Manager};
+use tokio::sync::RwLock;
 
 use crate::app_error::AppError;
 use crate::hashes::{HashCache, HashCacheState};
@@ -47,38 +38,40 @@ mod util;
 
 mod app_error;
 mod commands;
+mod host;
+mod cleanup;
+mod sources;
+mod discover;
+mod transfers;
 
 #[derive(Default)]
 struct InnerState {
     pocket_path: RwLock<PathBuf>,
     file_locker: FileLocks,
-    active_plugin_handles: Mutex<HashMap<String, CancelHandle>>,
     jobs: JobState,
 }
 
 struct PocketSyncState(InnerState);
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn open_pocket(
-    state: tauri::State<'_, PocketSyncState>,
-    app_handle: tauri::AppHandle,
-) -> Result<Option<String>, ()> {
+    state: bridge::State<'_, PocketSyncState>,
+    app_handle: bridge::AppHandle,
+) -> Result<Option<String>, String> {
     debug!("Command: open_pocket");
-
-    if let Some(tauri_plugin_dialog::FilePath::Path(pocket_path)) =
-        app_handle.dialog().file().blocking_pick_folder()
-    {
-        open_pocket_folder(state, &pocket_path.to_str().unwrap(), app_handle).await
-    } else {
-        Ok(None)
+    match host::pick_folder(None).await? {
+        Some(pocket_path) => open_pocket_folder(state, &pocket_path, app_handle)
+            .await
+            .map_err(|_| String::from("failed to open folder")),
+        None => Ok(None),
     }
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn open_pocket_folder(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     pocket_path: &str,
-    app_handle: tauri::AppHandle,
+    app_handle: bridge::AppHandle,
 ) -> Result<Option<String>, ()> {
     debug!("Command: open_pocket_folder {pocket_path}");
     let window = app_handle.get_webview_window("main").unwrap();
@@ -92,25 +85,25 @@ async fn open_pocket_folder(
     {
         let window = window.clone();
         let path_buf = pocket_path.clone();
-        tauri::async_runtime::spawn(async move { connection_task(window, path_buf).await });
+        bridge::async_runtime::spawn(async move { connection_task(window, path_buf).await });
     }
 
     Ok(Some(String::from(pocket_path_state.to_str().unwrap())))
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn get_news_feed() -> Result<Vec<news_feed::FeedItem>, String> {
     debug!("Command: get_news_feed");
     let feed = news_feed::get_feed_json().await;
     Ok(feed)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn begin_mister_sync_session(
     host: &str,
     user: &str,
     password: &str,
-    window: tauri::WebviewWindow,
+    window: bridge::WebviewWindow,
 ) -> Result<bool, String> {
     debug!("Command: begin_mister_sync_session");
     match start_mister_save_sync_session(host, user, password, window).await {
@@ -121,37 +114,38 @@ async fn begin_mister_sync_session(
 
 mod files_from_zip;
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn check_root_files(
-    state: tauri::State<'_, PocketSyncState>,
-    extensions: Option<Vec<&str>>,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    state: bridge::State<'_, PocketSyncState>,
+    extensions: Option<Vec<String>>,
+    hash_cache: bridge::State<'_, HashCacheState>,
 ) -> Result<Vec<RootFile>, AppError> {
     debug!("Command: check_root_files");
+    let extensions: Option<Vec<&str>> = extensions.as_ref().map(|e| e.iter().map(|s| s.as_str()).collect());
     let pocket_path = state.0.pocket_path.read().await;
     let hash_cache = hash_cache.inner().clone();
     Ok(root_files::check_root_files(&pocket_path, extensions, hash_cache).await?)
 }
 
-#[tauri::command(async)]
-async fn get_active_jobs(state: tauri::State<'_, PocketSyncState>) -> Result<Vec<Job>, AppError> {
+#[bridge::command]
+async fn get_active_jobs(state: bridge::State<'_, PocketSyncState>) -> Result<Vec<Job>, AppError> {
     trace!("Command: get_active_jobs");
 
     let jobs = state.0.jobs.get_all_jobs().await;
     Ok(jobs)
 }
 
-#[tauri::command(async)]
-async fn stop_job(job_id: &str, state: tauri::State<'_, PocketSyncState>) -> Result<(), AppError> {
+#[bridge::command]
+async fn stop_job(job_id: &str, state: bridge::State<'_, PocketSyncState>) -> Result<(), AppError> {
     debug!("Command: stop_job");
     state.0.jobs.stop_job(job_id).await?;
     Ok(())
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn downconvert_all_pal_files(
-    state: tauri::State<'_, PocketSyncState>,
-    window: tauri::WebviewWindow,
+    state: bridge::State<'_, PocketSyncState>,
+    window: bridge::WebviewWindow,
 ) -> Result<(), AppError> {
     debug!("Command: downconvert_all_pal_files");
     let pocket_path = state.0.pocket_path.read().await;
@@ -175,7 +169,7 @@ async fn downconvert_all_pal_files(
     Ok(())
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn downconvert_single_pal_file(pal_file_path: String) -> Result<(), AppError> {
     debug!("Command: downconvert_single_pal_file");
     let pal_file_path = PathBuf::from(pal_file_path);
@@ -185,11 +179,11 @@ async fn downconvert_single_pal_file(pal_file_path: String) -> Result<(), AppErr
     Ok(())
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 async fn move_game(
     source_path: PathBuf,
     dest_path: PathBuf,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<(), AppError> {
     debug!(
         "Command: move_game - {:?} to {:?}",
@@ -240,36 +234,113 @@ async fn move_game(
     Ok(())
 }
 
+#[derive(rust_embed::RustEmbed)]
+#[folder = "../dist"]
+struct Assets;
+
+fn hash_cache_file(bridge: &bridge::Bridge) -> Option<PathBuf> {
+    bridge.path().app_cache_dir().ok().map(|d| d.join("hash_cache.bin"))
+}
+
+fn save_hash_cache(bridge: &bridge::Bridge) {
+    let Some(file) = hash_cache_file(bridge) else { return };
+    let hash_cache = bridge.state::<HashCacheState>();
+    let Ok(cache) = hash_cache.try_read() else { return };
+    if let Ok(data) = postcard::to_allocvec(&*cache) {
+        // Only touch the disk (often the Pocket's card) when something changed.
+        if std::fs::read(&file).ok().as_deref() == Some(data.as_slice()) {
+            return;
+        }
+        if cache_is_empty(&data) && !file.exists() {
+            return;
+        }
+        let _ = std::fs::write(&file, data);
+    }
+}
+
+fn cache_is_empty(data: &[u8]) -> bool {
+    postcard::to_allocvec(&HashCache::default()).ok().as_deref() == Some(data)
+}
+
 fn main() {
-    let app = tauri::Builder::default()
-        .plugin(tauri_plugin_locale::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_clipboard_manager::init())
-        .plugin(tauri_plugin_os::init())
-        .plugin(tauri_plugin_http::init())
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_shell::init())
-        .plugin(tauri_plugin_opener::init())
-        .plugin(
-            tauri_plugin_log::Builder::default()
-                .targets([
-                    Target::new(TargetKind::LogDir { file_name: None }),
-                    Target::new(TargetKind::Stdout),
-                    Target::new(TargetKind::Webview),
-                ])
-                .level(LevelFilter::Debug)
-                .level_for("hyper_util", LevelFilter::Info)
-                .level_for("hyper", LevelFilter::Info)
-                .level_for("reqwest", LevelFilter::Info)
-                .build(),
-        )
-        .manage(PocketSyncState(Default::default()))
-        .invoke_handler(tauri::generate_handler![
+    let args: Vec<String> = std::env::args().collect();
+    let no_browser = args.iter().any(|a| a == "--no-browser");
+    let pocket_arg = args
+        .iter()
+        .position(|a| a == "--pocket")
+        .and_then(|i| args.get(i + 1))
+        .map(PathBuf::from);
+    let port: u16 = args
+        .iter()
+        .position(|a| a == "--port")
+        .and_then(|i| args.get(i + 1))
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(47615);
+
+    let app_dir = host::app_dir();
+    let data_dir = host::data_dir_for(&app_dir);
+    let _ = std::fs::create_dir_all(&data_dir);
+    // Zips dropped onto the window from a previous run.
+    let _ = std::fs::remove_dir_all(data_dir.join("uploads"));
+    host::init_logging(&data_dir);
+    log_panics::init();
+
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio runtime");
+
+    runtime.block_on(async move {
+        let bridge = bridge::Bridge::new(data_dir.clone());
+        bridge.manage(PocketSyncState(Default::default()));
+
+        let cache_data = hash_cache_file(&bridge)
+            .and_then(|f| std::fs::read(f).ok())
+            .and_then(|d| postcard::from_bytes(&d).ok())
+            .unwrap_or_else(HashCache::default);
+        let hash_cache: HashCacheState = Arc::new(RwLock::new(cache_data));
+        bridge.manage(hash_cache);
+
+        let startup_pocket = pocket_arg.or_else(|| host::find_pocket_near(&app_dir));
+        bridge.manage(transfers::Transfers::new(data_dir.clone()));
+        {
+            let b = bridge.clone();
+            bridge::async_runtime::spawn(async move { transfers::worker(b).await });
+        }
+        bridge.manage(host::HostInfo {
+            app_dir: app_dir.clone(),
+            data_dir: data_dir.clone(),
+            startup_pocket: startup_pocket.clone(),
+        });
+
+        {
+            let window = bridge.clone();
+            bridge::async_runtime::spawn(async move { start_zip_task(window).await });
+        }
+        {
+            // Persist the hash cache now and then; the console window can be
+            // closed at any moment so we can't rely on a clean shutdown.
+            let b = bridge.clone();
+            bridge::async_runtime::spawn(async move {
+                loop {
+                    tokio::time::sleep(std::time::Duration::from_secs(120)).await;
+                    save_hash_cache(&b);
+                }
+            });
+        }
+
+        let handler: bridge::Handler = Arc::new(bridge::generate_handler![
             open_pocket,
             open_pocket_folder,
+            discover::core_popularity,
+            transfers::transfers_snapshot,
+            transfers::transfers_set_settings,
+            transfers::transfers_add_core,
+            transfers::transfers_add_required_files,
+            transfers::transfers_push,
+            transfers::transfers_cancel,
+            transfers::transfers_clear_finished,
+            transfers::transfers_discard_queue,
             commands::files::list_files,
             commands::files::list_folders,
             commands::files::walkdir_list_files,
@@ -277,6 +348,8 @@ fn main() {
             commands::files::read_text_file,
             commands::files::save_file,
             commands::cores::uninstall_core,
+            commands::cores::uninstall_preview,
+            commands::files::list_installed_cores,
             commands::archive::install_archive_files,
             commands::files::file_exists,
             commands::saves::backup_saves,
@@ -309,58 +382,71 @@ fn main() {
             commands::files::find_mtime_for_files,
             move_game,
             commands::files::get_folder_size,
-            commands::plugins::run_plugin,
-            commands::plugins::list_and_install_plugins,
-            commands::plugins::uninstall_plugin,
-            commands::plugins::kill_plugin,
             commands::platforms::all_platform_data,
             commands::platforms::archive_unarchive_platforms,
             commands::platforms::all_platform_images,
-            commands::update::install_and_update_cores
-        ])
-        .setup(|app| {
-            log_panics::init();
+            commands::update::install_and_update_cores,
+            host::get_app_env,
+            host::app_storage_read,
+            host::app_storage_write,
+            host::dialog_open,
+            host::dialog_save,
+            host::open_path,
+            host::open_url,
+            host::read_external_file,
+            host::write_external_file,
+            host::install_dropped_zip,
+            sources::list_custom_sources,
+            sources::add_custom_source,
+            sources::remove_custom_source,
+            sources::resolve_custom_sources,
+            discover::discover_core_repos,
+            cleanup::scan_for_orphans,
+            cleanup::remove_orphans,
+        ]);
 
-            let cache_dir = app.path().app_cache_dir().expect("No cache dir");
-            let cache_file = cache_dir.join("hash_cache.bin");
+        let assets: bridge::server::AssetFn = Arc::new(|path: &str| {
+            Assets::get(path).map(|f| {
+                let mime = mime_guess::from_path(path).first_or_octet_stream().to_string();
+                (f.data.into_owned(), mime)
+            })
+        });
 
-            let cache_data = if let Ok(data) = std::fs::read(&cache_file) {
-                postcard::from_bytes(&data).unwrap_or_default()
-            } else {
-                HashCache::default()
-            };
-
-            app.manage(Arc::new(RwLock::new(cache_data)));
-
-            start_tasks(app)
+        let exit_bridge = bridge.clone();
+        let (server, handle) = bridge::server::start(bridge::server::ServerConfig {
+            bridge: bridge.clone(),
+            handler,
+            assets,
+            port,
+            idle_exit: if no_browser { None } else { Some(std::time::Duration::from_secs(10)) },
+            on_exit: Arc::new(move || save_hash_cache(&exit_bridge)),
+            keep_alive: {
+                let b = bridge.clone();
+                Arc::new(move || {
+                    let n = b.state::<transfers::Transfers>().active_count();
+                    (n > 0).then(|| format!("Finishing {n} download(s) first."))
+                })
+            },
+            upload_dir: data_dir.join("uploads"),
         })
-        .build(tauri::generate_context!())
-        .expect("error while building tauri application");
+        .await
+        .expect("could not start local server");
 
-    app.run(|app_handle, event| {
-        if let RunEvent::Exit = event {
-            let hash_cache = app_handle.state::<HashCacheState>();
-
-            let cache = hash_cache.blocking_read();
-            let cache_dir = app_handle.path().app_cache_dir().unwrap();
-            let _ = std::fs::create_dir_all(&cache_dir);
-            let cache_file = cache_dir.join("hash_cache.bin");
-            let data = postcard::to_allocvec(&*cache).unwrap();
-            let _ = std::fs::write(&cache_file, data);
+        host::print_banner(&server.url, startup_pocket.as_deref());
+        if !no_browser {
+            host::open_browser(&server.url);
         }
-    })
+
+        let ctrlc_bridge = bridge.clone();
+        tokio::select! {
+            _ = handle => {}
+            _ = tokio::signal::ctrl_c() => {
+                save_hash_cache(&ctrlc_bridge);
+            }
+        }
+    });
 }
 
-fn start_tasks(app: &App) -> Result<(), Box<dyn std::error::Error + 'static>> {
-    let window = &app.get_webview_window("main").unwrap();
-    {
-        let window = window.clone();
-        tauri::async_runtime::spawn(async move { start_zip_task(window).await });
-    }
-
-    let _ = window.clear_all_browsing_data();
-    Ok(())
-}
 
 #[derive(Serialize, Deserialize)]
 struct BackupSavesResponse {

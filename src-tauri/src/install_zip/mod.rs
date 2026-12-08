@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
     time::Duration,
 };
-use tauri::{Listener, Manager, WebviewWindow};
+use bridge::{Listener, Manager, WebviewWindow};
 use tempdir::TempDir;
 use walkdir::WalkDir;
 use zip::ZipArchive;
@@ -39,8 +39,6 @@ enum ZipStartAction {
     }),
 }
 }
-use tauri::DragDropEvent::Drop;
-use tauri::WindowEvent::DragDrop;
 
 use self::payloads::{FromRustPayload, FromTSPayload, PathStatus, ZipInstallProgress};
 
@@ -48,17 +46,18 @@ pub async fn start_zip_task(window: WebviewWindow) -> () {
     info!("Zip Task Started");
     // Just in case it's a timing issue with the install failing thing
     tokio::time::sleep(Duration::from_millis(200)).await;
-    let state: tauri::State<PocketSyncState> = window.state();
+    let state: bridge::State<PocketSyncState> = window.state();
     let (zip_start_tx, mut zip_start_rx) = tokio::sync::mpsc::channel(32);
 
     let main_window = window.clone();
     {
         let tx = zip_start_tx.clone();
-        main_window.on_window_event(move |event| {
-            if let DragDrop(Drop { paths, position: _ }) = event {
+        // The browser uploads dropped files and `install_dropped_zip` then
+        // raises this event with their paths on disk.
+        main_window.listen("bridge-file-drop", move |event| {
+            if let Ok(paths) = serde_json::from_str::<Vec<PathBuf>>(event.payload()) {
                 if paths.len() != 0 {
-                    tx.try_send(ZipStartAction::FileDrop(paths.clone()))
-                        .unwrap();
+                    let _ = tx.try_send(ZipStartAction::FileDrop(paths));
                 }
             }
         });
@@ -78,9 +77,9 @@ pub async fn start_zip_task(window: WebviewWindow) -> () {
     loop {
         match zip_start_rx.recv().await {
             Some(ZipStartAction::FileDrop(paths)) => {
-                let pocket_path = state.0.pocket_path.read().await;
+                let pocket_path = state.0.pocket_path.read().await.clone();
                 if !pocket_path.exists() || paths.len() != 1 {
-                    break;
+                    continue;
                 }
 
                 for path in paths {
@@ -113,7 +112,7 @@ pub async fn start_zip_task(window: WebviewWindow) -> () {
                 }
             }
             Some(ZipStartAction::InstallCore(install)) => {
-                let pocket_path = state.0.pocket_path.read().await;
+                let pocket_path = state.0.pocket_path.read().await.clone();
                 let client = reqwest::Client::new();
                 let mut request = client.get(&install.zip_url);
                 if let Some(github_token) = install.github_token {
@@ -337,7 +336,7 @@ async fn start_zip_install_flow(
     pocket_path: PathBuf,
     window: &WebviewWindow,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let state: tauri::State<PocketSyncState> = window.state();
+    let state: bridge::State<PocketSyncState> = window.state();
 
     let file_locks = state.0.file_locker.find_lock_for(&pocket_path).await;
     let _write_lock = file_locks.write().await;

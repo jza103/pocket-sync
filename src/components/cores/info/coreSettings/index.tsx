@@ -1,4 +1,4 @@
-import { Loader } from "@react-three/drei"
+import { Loader } from "../../../loader"
 import { Suspense, useCallback, useState } from "react"
 import { PersistInteractFileAtomFamily } from "../../../../jotai/coreSettings/atoms"
 import {

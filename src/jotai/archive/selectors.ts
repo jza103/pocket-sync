@@ -6,7 +6,7 @@ import {
 import { PocketSyncConfigSelector } from "../config/selectors"
 import { archiveBumpAtom } from "./atoms"
 import { invokeFilesMTime, invokeListRootFiles } from "../../utils/invokes"
-import { fetch as tauriFecth } from "@tauri-apps/plugin-http"
+import { fetch as tauriFecth } from "../../host/http"
 
 import { pocketPathAtom } from "../atoms"
 import { fsWatchAtomFamily } from "../fileSystem/atoms"

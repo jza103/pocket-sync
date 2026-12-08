@@ -1,9 +1,8 @@
 import { Suspense, useMemo } from "react"
 
-import { useInstallRequiredFiles } from "../../../../hooks/useInstallRequiredFiles"
+import { useQueueRequiredFiles } from "../../../../hooks/useInstallCore"
 import { skipAlternateAssetsSelector } from "../../../../jotai/config/selectors"
 import { Modal } from "../../../modal"
-import { Progress } from "../../../progress"
 import { Tip } from "../../../tip"
 import { useTranslation } from "react-i18next"
 
@@ -14,7 +13,6 @@ import { useHasArchiveLink } from "../../../../hooks/useHasArchiveLink"
 import { RequiredFileInfoSelectorFamily } from "../../../../jotai/requiredFiles/selectors"
 import { DataSlotFile } from "../../../../types"
 import { Loader } from "../../../loader"
-import { JobsStopButton } from "../../../jobs/stop"
 import { useAtomValue } from "jotai"
 
 const STATUS_SORT_ORDER = [
@@ -37,14 +35,13 @@ export const LoadRequiredFiles = ({
   onClose,
 }: LoadRequiredFilesProps) => {
   const { t } = useTranslation("core_info_required_files")
-  const {
-    installRequiredFiles,
-    percent,
-    inProgress,
-    message,
-    remainingTime,
-    speed,
-  } = useInstallRequiredFiles()
+  const queueRequiredFiles = useQueueRequiredFiles()
+  const installRequiredFiles = async (files: DataSlotFile[]) => {
+    // Runs in the background (see Downloads), so close straight away.
+    await queueRequiredFiles(coreName, files)
+    onClose()
+  }
+  const inProgress = false
 
   const skipAlternateAssets = useAtomValue(skipAlternateAssetsSelector)
   const updateConfig = useUpdateConfig()
@@ -53,18 +50,6 @@ export const LoadRequiredFiles = ({
   return (
     <Modal className="load-required-files">
       <h2>{t("title")}</h2>
-
-      {inProgress && (
-        <>
-          <Progress
-            percent={percent}
-            message={message?.param}
-            remainingTime={remainingTime}
-            speed={speed}
-          />
-          <JobsStopButton jobId="install_archive_files" />
-        </>
-      )}
 
       {!inProgress && (
         <>
@@ -114,10 +99,7 @@ export const LoadRequiredFiles = ({
 }
 
 type RequiredFilesButtonProps = {
-  installRequiredFiles: (
-    files: DataSlotFile[],
-    other_archive_url?: string | undefined
-  ) => Promise<void>
+  installRequiredFiles: (files: DataSlotFile[]) => Promise<void>
   coreName: string
 }
 

@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "Neue Pocket-Firmware v{version} verfügbar",
     "update_available": "Aktualisierung verfügbar! {version}",
     "sponsor_link": "Schließen Sie sich {count, number} Personen beim Sponsoring über GitHub an",
@@ -8,7 +8,7 @@
     "close_changelog": "Schließen"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Mit Pocket/SD-Karte verbinden",
     "not_pocket_tip": "In diesem Ordner befindet sich scheinbar kein Pocket-Dateisystem. Die SD-Karte muss zuerst vom Pocket initialisiert werden."
   },
@@ -253,11 +253,10 @@
     "palettes": "Paletten",
     "games": "Spiele",
     "platforms": "Plattformen",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Pocket Manager",
     "save_states": "Speicherstände",
     "saves": "Spielstände",
     "screenshots": "Bildschirmfotos",
-    "plugins": "Plugins",
     "settings": "Einstellungen"
   },
   "plugins": {

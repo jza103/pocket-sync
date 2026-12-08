@@ -12,7 +12,7 @@ import { Loader } from "../loader"
 import { invokeDeleteFiles, invokeDownloadFirmware } from "../../utils/invokes"
 import { useTranslation } from "react-i18next"
 import { ProgressLoader } from "../loader/progress"
-import { message } from "@tauri-apps/plugin-dialog"
+import { message } from "../../host/dialog"
 import { useAtomValue } from "jotai"
 
 export const Firmware = () => {

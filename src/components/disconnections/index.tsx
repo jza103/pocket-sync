@@ -1,4 +1,4 @@
-import { listen } from "@tauri-apps/api/event"
+import { listen } from "../../host/event"
 import { useCallback, useEffect } from "react"
 import { useDisconnectPocket } from "../../hooks/useDisconnectPocket"
 import { useAtomCallback } from "jotai/utils"

@@ -16,7 +16,7 @@ import { Controls } from "../controls"
 import { ControlsButton } from "../controls/inputs/button"
 import { PaletteFull } from "./paletteFull"
 import { ControlsBackButton } from "../controls/inputs/backButton"
-import { writeText } from "@tauri-apps/plugin-clipboard-manager"
+import { writeText } from "../../host/clipboard"
 import { Modal } from "../modal"
 import {
   invokeCopyFiles,
@@ -88,6 +88,13 @@ export const Palettes = () => {
           </>
         )}
       </Controls>
+
+      {mode.name === "list" && (
+        <div className="palettes__intro">
+          <p>{t("intro")}</p>
+          <p>{t("intro_how")}</p>
+        </div>
+      )}
 
       {townOpen && <PaletteTown onClose={() => setTownOpen(false)} />}
 

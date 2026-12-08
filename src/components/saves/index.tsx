@@ -2,7 +2,7 @@ import { useCallback, useState } from "react"
 import { PocketSyncConfigSelector } from "../../jotai/config/selectors"
 import { Controls } from "../controls"
 import { useUpdateConfig } from "../settings/hooks/useUpdateConfig"
-import { open } from "@tauri-apps/plugin-dialog"
+import { open } from "../../host/dialog"
 
 import "./index.css"
 import { SavesItem } from "./item"

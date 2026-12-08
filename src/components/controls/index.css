@@ -1,16 +1,17 @@
 .controls {
   display: flex;
   justify-content: space-between;
-  font-size: 1.125rem;
-  background-color: var(--info-colour);
+  font-size: 0.95rem;
+  background-color: color-mix(in srgb, var(--background-colour), transparent 10%);
+  backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: 2px var(--light-colour) solid;
-  box-shadow: 0 0 5px black;
-  padding-block: 8px;
-  padding-inline: 10px;
-  gap: 20px;
+  border-bottom: 1px solid var(--border-colour);
+  padding-block: 10px;
+  padding-inline: 16px;
+  gap: 10px;
+  align-items: center;
 }
 
 .controls__item,
@@ -35,7 +36,11 @@
 }
 
 .controls__search-input {
-  border: 0 solid transparent;
+  border: 1px solid var(--border-colour);
+  border-radius: var(--radius-small);
+  background-color: var(--surface-colour);
+  color: var(--text-colour);
+  padding-inline: 10px;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
@@ -46,45 +51,37 @@
 
 .controls__button,
 .controls__popover-button {
-  border-radius: 0;
-  padding-block: 5px;
-  padding-inline: 15px;
-  background-color: #eee;
-  color: black;
+  border-radius: var(--radius-small);
+  padding-block: 6px;
+  padding-inline: 14px;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-colour);
+  color: var(--text-colour);
   font-weight: 500;
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  transition: background-color 0.12s;
 
   &:hover {
-    filter: brightness(80%);
+    background-color: var(--hover-colour);
   }
 
   &:active {
-    transform: scale(0.9);
+    transform: translateY(1px);
   }
 }
 
 .controls__popover-content {
-  background-color: white;
   margin: 0;
   position-area: bottom;
   min-width: 120px;
-  background-color: var(--light-colour);
-  border: none;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-colour);
+  border-radius: var(--radius);
   position: relative;
-  color: white;
-  padding-top: 12px;
-  clip-path: polygon(
-    0 12px,
-    calc(50% - 12px) 12px,
-    50% 0,
-    calc(50% + 12px) 12px,
-    100% 12px,
-    100% 100%,
-    0 100%
-  );
+  color: var(--text-colour);
+  padding: 6px;
+  margin-top: 6px;
   overflow: visible;
-  box-shadow: 1px 1px 0 white;
-  filter: drop-shadow(1px 1px 0 white);
+  box-shadow: var(--shadow);
 
   &::backdrop {
     background-color: rgba(0, 0, 0, 0.33);
@@ -92,17 +89,19 @@
 }
 
 .controls__button--back {
-  padding-inline-start: 0;
+  padding-inline-start: 8px;
 }
 
 .controls__checkbox {
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   align-self: stretch;
-  padding-inline: 10px;
-  padding-block: 5px;
-  background-color: #eee;
-  color: black;
+  padding-inline: 12px;
+  padding-block: 6px;
+  border-radius: var(--radius-small);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-colour);
+  color: var(--text-colour);
   font-weight: 500;
+  cursor: pointer;
   display: flex;
   align-items: flex-end;
 
@@ -114,8 +113,9 @@
     filter: brightness(80%);
   }
 
-  &:active {
-    filter: invert();
+  &:has(input:checked) {
+    background-color: color-mix(in srgb, var(--accent-colour), transparent 70%);
+    border-color: var(--accent-colour);
   }
 }
 
@@ -123,41 +123,28 @@
   background-color: var(--selection-colour);
   color: white;
 
-  &:active {
-    background-color: #eee;
-    color: black;
-  }
+
 }
 
 .controls__select {
   display: flex;
   padding-inline: 10px;
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   gap: 5px;
   align-items: center;
-  font-size: 1.125rem;
   flex-wrap: wrap;
+  color: var(--muted-text);
 
   & > select {
-    font-size: 1.125rem;
-    font-weight: bold;
-  }
-
-  align-self: stretch;
-  padding-block: 2px;
-  background-color: #eee;
-  color: black;
-  font-weight: 400;
-
-  &:hover {
-    filter: brightness(80%);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding-block: 4px;
   }
 }
 
 .controls__search {
   align-self: center;
-  background-color: white;
-  border-radius: 10px;
+  color: var(--muted-text);
+  gap: 6px;
 }
 
 .controls__group {
@@ -169,27 +156,14 @@
   padding-inline: 10px;
   position: relative;
 
-  &::before,
-  &::after {
-    content: "";
-    height: 100%;
-    width: 2px;
-    background-color: white;
-    opacity: 0.6;
-    position: absolute;
-    left: 0;
-    top: 0;
-    transform: rotate(8deg);
-  }
-
-  &::after {
-    left: unset;
-    right: 0;
-  }
+  border-left: 1px solid var(--border-colour);
 }
 
 .controls__group-title {
-  font-size: 1rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-text);
   width: 100%;
   line-height: 1em;
 }

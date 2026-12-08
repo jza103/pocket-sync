@@ -1,4 +1,4 @@
-import { listen } from "@tauri-apps/api/event"
+import { listen } from "../../../../host/event"
 import { atom } from "jotai"
 import { withAtomEffect } from "jotai-effect"
 import { atomWithAppLocalStorage } from "../../../../utils/jotai"

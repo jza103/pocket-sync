@@ -9,6 +9,7 @@ import { Link } from "../../link"
 import "./index.css"
 import { PlatformImage } from "../platformImage"
 import { useInventoryItem } from "../../../hooks/useInventoryItem"
+import { CoreAlternatives } from "../../discover/coreAlternatives"
 import { Releases } from "./releases"
 import { Version } from "../version"
 import { useUninstallCore } from "../../../hooks/useUninstallCore"
@@ -25,6 +26,9 @@ import { Loader } from "../../loader"
 import { SponsorLinks } from "./sponsorLinks"
 import { RequiredFiles } from "./requiredFiles"
 import { LoadRequiredFiles } from "./loadRequiredFiles"
+import { CoreDownloadStatus } from "../../downloads/coreStatus"
+import { UninstallModal } from "../../uninstall"
+import { InstalledGameFileTypes } from "./gameFileTypes"
 import { ErrorBoundary } from "../../errorBoundary"
 import { AuthorTag } from "../../shared/authorTag"
 import { CoreInputs } from "./coreInputs"
@@ -55,7 +59,6 @@ import { useSmoothedAtomValue } from "../../../utils/jotai"
 import { aiCheckAtom } from "../../../jotai/cores/atoms"
 import { AIReport } from "./aiReport"
 import { PocketSyncConfigSelector } from "../../../jotai/config/selectors"
-import { PluginMiniItem } from "../../plugins/miniItem"
 
 type CoreInfoProps = {
   coreName: string
@@ -64,7 +67,7 @@ type CoreInfoProps = {
 
 export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
   const coreInfo = useSmoothedAtomValue(CoreInfoSelectorFamily(coreName))
-  const uninstall = useUninstallCore()
+  const { uninstall, uninstalling, close: closeUninstall } = useUninstallCore()
   const inventoryItem = useInventoryItem(coreName)
   const config = useAtomValue(PocketSyncConfigSelector)
 
@@ -93,10 +96,6 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
 
   const updatersInfo = useAtomValue(CoreUpdatersJSONSelectorFamily(coreName))
 
-  const pluginsList = useMemo(
-    () => updatersInfo?.plugins ?? [],
-    [inventoryItem]
-  )
 
   const showAIReport = config.hide_ai_score !== true && coreAIScore > 0
 
@@ -122,6 +121,17 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
           <DownloadButton coreName={coreName} />
         </Suspense>
       </Controls>
+      <CoreDownloadStatus coreName={coreName} />
+      {uninstalling && (
+        <UninstallModal
+          coreName={uninstalling}
+          onClose={closeUninstall}
+          onDone={() => {
+            closeUninstall()
+            onBack()
+          }}
+        />
+      )}
 
       {requiredFilesOpen && (
         <Suspense
@@ -294,6 +304,10 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
           </div>
         </div>
 
+        <Suspense>
+          <InstalledGameFileTypes coreName={coreName} />
+        </Suspense>
+
         <div className="core-info__info-row">
           <strong>
             {t("platforms")}
@@ -309,21 +323,6 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
             </div>
           </Suspense>
         </div>
-        {pluginsList.length > 0 && (
-          <div className="core-info__info-row">
-            <strong>
-              {t("plugins")}
-              {":"}
-            </strong>
-            <Suspense>
-              <div className="core-info__plugins">
-                {pluginsList.map((url) => (
-                  <PluginMiniItem key={url} url={url} />
-                ))}
-              </div>
-            </Suspense>
-          </div>
-        )}
         <div className="core-info__info-row core-info__info-row--stretch">
           <button
             style={{ backgroundColor: "var(--light-colour)" }}
@@ -375,6 +374,12 @@ export const InstalledCoreInfo = ({ coreName, onBack }: CoreInfoProps) => {
             <DisplayModes coreName={coreName} />
           </Details>
         </div>
+
+        <CoreAlternatives
+          coreName={coreName}
+          inventoryItem={inventoryItem}
+          platformIds={coreInfo.core.metadata.platform_ids}
+        />
 
         {inventoryItem && inventoryItem.repository.platform === "github" && (
           <Suspense fallback={<div></div>}>

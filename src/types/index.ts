@@ -149,6 +149,8 @@ export type InventoryJSON = {
 
 export type InventoryItem = {
   id: string
+  /** Set when the core comes from a source the user added. */
+  source?: { kind: "github" | "feed"; value: string }
   repository: {
     platform: "github" | string
     owner: string
@@ -172,6 +174,8 @@ export type InventoryItem = {
           instance_json: boolean
           platform_index: number
         }
+        extensions?: string[]
+        required?: boolean
       }[]
     }
     updaters?: UpdatersJSON
@@ -375,7 +379,7 @@ export type ProgressEvent = {
   total_units: number
 }
 
-export type SortMode = "name" | "last_update"
+export type SortMode = "system" | "popular" | "name" | "last_update"
 
 export type Job = { id: string; status: "Running" | "Stopping" }
 

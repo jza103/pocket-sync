@@ -12,14 +12,14 @@ use async_walkdir::{DirEntry, WalkDir};
 use futures::{StreamExt, stream};
 use log::{debug, error, trace};
 use std::{path::PathBuf, time::SystemTime};
-use tauri::{Emitter, Manager, Window};
+use bridge::{Emitter, Manager, Window};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn read_binary_file(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     path: &str,
-    app_handle: tauri::AppHandle,
+    app_handle: bridge::AppHandle,
 ) -> Result<Vec<u8>, String> {
     debug!("Command: read_binary_file - {path}");
     let pocket_path = state.0.pocket_path.read().await;
@@ -44,12 +44,12 @@ pub async fn read_binary_file(
     }
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn read_text_file(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     path: &str,
-    app_handle: tauri::AppHandle,
-) -> Result<String, ()> {
+    app_handle: bridge::AppHandle,
+) -> Result<String, String> {
     debug!("Command: read_text_file - {path}");
     let pocket_path = state.0.pocket_path.read().await;
     let path = pocket_path.join(path);
@@ -62,18 +62,41 @@ pub async fn read_text_file(
     } else {
         tokio::fs::File::open(&path).await
     }
-    .expect(&format!("no file found: {:?}", &path));
+    .map_err(|e| format!("Couldn't open {}: {e}", path.display()))?;
 
     let mut file_contents = String::new();
     f.read_to_string(&mut file_contents)
         .await
-        .expect(&format!("failed to read file: {:?}", path));
+        .map_err(|e| format!("Couldn't read {}: {e}", path.display()))?;
     Ok(file_contents)
 }
 
-#[tauri::command(async)]
+/// Folders in Cores/ that hold a core.json (a half-removed core folder
+/// shouldn't count as installed).
+#[bridge::command]
+pub async fn list_installed_cores(state: bridge::State<'_, PocketSyncState>) -> Result<Vec<String>, String> {
+    let root = state.0.pocket_path.read().await.join("Cores");
+    let mut out = Vec::new();
+    let mut rd = match tokio::fs::read_dir(&root).await {
+        Ok(rd) => rd,
+        Err(_) => return Ok(out),
+    };
+    while let Ok(Some(e)) = rd.next_entry().await {
+        let name = e.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        if tokio::fs::try_exists(e.path().join("core.json")).await.unwrap_or(false) {
+            out.push(name);
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+#[bridge::command]
 pub async fn file_exists(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     path: &str,
 ) -> Result<bool, AppError> {
     trace!("Command: file_exists - {path}");
@@ -84,11 +107,11 @@ pub async fn file_exists(
     Ok(exists)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn save_file(
     path: &str,
     buffer: Vec<u8>,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<bool, ()> {
     debug!("Command: save_file - {path}");
     let file_path = PathBuf::from(path);
@@ -102,10 +125,10 @@ pub async fn save_file(
     Ok(true)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn list_files(
     path: &str,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<Vec<String>, ()> {
     debug!("Command: list_files - {path}");
     let pocket_path = state.0.pocket_path.read().await;
@@ -138,10 +161,10 @@ pub async fn list_files(
     Ok(results)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn list_folders(
     path: &str,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<Vec<String>, ()> {
     debug!("Command: list_folders - {path}");
     let pocket_path = state.0.pocket_path.read().await;
@@ -172,13 +195,14 @@ pub async fn list_folders(
     Ok(results)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn walkdir_list_files(
     path: &str,
-    extensions: Vec<&str>,
+    extensions: Vec<String>,
     off_pocket: Option<bool>,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<Vec<String>, ()> {
+    let extensions: Vec<&str> = extensions.iter().map(|s| s.as_str()).collect();
     debug!("Command: walkdir_list_files - {path}");
     let pocket_path = state.0.pocket_path.read().await;
     let dir_path = match off_pocket {
@@ -225,12 +249,13 @@ pub async fn walkdir_list_files(
     Ok(file_paths)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn delete_files(
-    paths: Vec<&str>,
-    state: tauri::State<'_, PocketSyncState>,
+    paths: Vec<String>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<bool, ()> {
     debug!("Command: delete_files");
+    let paths: Vec<&str> = paths.iter().map(|s| s.as_str()).collect();
     let pocket_path = state.0.pocket_path.read().await;
 
     let tasks: Vec<_> = paths
@@ -247,13 +272,14 @@ pub async fn delete_files(
     Ok(true)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn copy_files(
-    copies: Vec<(&str, &str)>,
+    copies: Vec<(String, String)>,
     window: Window,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<bool, ()> {
     debug!("Command: copy_files");
+    let copies: Vec<(&str, &str)> = copies.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
 
     let mut progress = progress::ProgressEmitter::new(Box::new(|event| {
         window.emit("progress-event::copy_files", event).unwrap();
@@ -287,10 +313,10 @@ pub async fn copy_files(
     Ok(true)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn find_cleanable_files(
     path: &str,
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
 ) -> Result<Vec<String>, String> {
     debug!("Command: find_cleanable_files");
     let pocket_path = state.0.pocket_path.read().await;
@@ -300,7 +326,7 @@ pub async fn find_cleanable_files(
     Ok(files)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn get_folder_size(folder: PathBuf) -> Result<u128, AppError> {
     debug!("Command: get_folder_size - {}", &folder.display());
     let mut size = 0;
@@ -317,7 +343,7 @@ pub async fn get_folder_size(folder: PathBuf) -> Result<u128, AppError> {
     Ok(size)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn find_mtime_for_files(
     full_file_paths: Vec<PathBuf>,
 ) -> Result<Vec<Option<u64>>, AppError> {
@@ -341,13 +367,14 @@ pub async fn find_mtime_for_files(
     Ok(results)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn save_multiple_files(
-    state: tauri::State<'_, PocketSyncState>,
-    paths: Vec<&str>,
+    state: bridge::State<'_, PocketSyncState>,
+    paths: Vec<String>,
     data: Vec<Vec<u8>>,
 ) -> Result<(), AppError> {
     debug!("Command: save_multiple_files");
+    let paths: Vec<&str> = paths.iter().map(|s| s.as_str()).collect();
     let pocket_path = state.0.pocket_path.read().await;
 
     let all_paths: Vec<PathBuf> = paths.iter().map(|p| pocket_path.join(p)).collect();
@@ -363,9 +390,9 @@ pub async fn save_multiple_files(
     Ok(())
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn get_file_metadata_mtime_only(
-    state: tauri::State<'_, PocketSyncState>,
+    state: bridge::State<'_, PocketSyncState>,
     file_path: &str,
 ) -> Result<u64, AppError> {
     trace!("Command: get_file_metadata_mtime_only");
@@ -375,10 +402,10 @@ pub async fn get_file_metadata_mtime_only(
     Ok(get_mtime_timestamp(&full_path).await?)
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn get_file_metadata(
-    state: tauri::State<'_, PocketSyncState>,
-    hash_cache: tauri::State<'_, HashCacheState>,
+    state: bridge::State<'_, PocketSyncState>,
+    hash_cache: bridge::State<'_, HashCacheState>,
     file_path: &str,
 ) -> Result<FileMetadata, AppError> {
     trace!("Command: get_file_metadata");
@@ -402,7 +429,7 @@ pub async fn get_file_metadata(
     })
 }
 
-#[tauri::command(async)]
+#[bridge::command]
 pub async fn create_folder_if_missing(path: &str) -> Result<bool, ()> {
     debug!("Command: create_folder_if_missing - {path}");
     let folder_path = PathBuf::from(path);

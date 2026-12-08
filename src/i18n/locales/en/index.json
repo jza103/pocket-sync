@@ -1,6 +1,6 @@
 {
   "about": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "new_firmware": "New Pocket Firmware v{version} available",
     "update_available": "Update Available! {version}",
     "sponsor_link": "Join {count, number} people in sponsoring via GitHub",
@@ -8,7 +8,7 @@
     "close_changelog": "Close"
   },
   "app": {
-    "app_name": "Pocket Sync",
+    "app_name": "Pocket Manager",
     "connect_button": "Connect to Pocket / SD Card",
     "not_pocket_tip": "That folder doesn't look like the Pocket's file system. The SD card must be initialised by the Pocket at least once."
   },
@@ -138,7 +138,8 @@
       "title": "Analogizer Config",
       "video": "Analog Video",
       "snac": "SNAC Controllers"
-    }
+    },
+    "file_types": "Game files"
   },
   "core_info_required_files": {
     "close": "Close",
@@ -166,16 +167,24 @@
       "update_all": "Update All",
       "filters_group": "Filters",
       "sort_options": {
-        "name": "Name",
+        "system": "System",
+        "popular": "Most downloaded",
+        "name": "Core name",
         "last_update": "Last update"
-      }
+      },
+      "save_states": "Save states / sleep only"
     },
     "install_tip": "You can also install cores (or anything else in a zip) by dragging the .zip into this window",
     "installed": "Installed ({count})",
-    "not_installed": "Available ({count})"
+    "not_installed": "Available ({count})",
+    "save_states_badge": "Save states",
+    "save_states_tip": "This core supports save states and sleep mode",
+    "rank": "#{rank} of {of} for this system",
+    "rank_tip": "{downloads, number} downloads on GitHub. Ranked against the other {of} cores for this system.",
+    "most_popular": "Most popular"
   },
   "error": {
-    "report": "You can report this via GitHub include the text below & whatever you just did",
+    "report": "Something went wrong. Try Retry first. If it keeps happening, copy the text below so it can be looked into.",
     "retry": "Retry",
     "title": "Error",
     "repair": {
@@ -212,7 +221,9 @@
     "types": {
       "archive_org": "Internet Archive",
       "filesystem": "Local Files"
-    }
+    },
+    "intro": "Saved copy rules for files you keep somewhere else, like a folder of ROMs on your PC or an Internet Archive collection. Each rule copies files from that place into a folder on the card, and the Fetch button copies only the ones the card doesn't have yet. Use it to keep the card topped up without dragging files around.",
+    "intro_empty": "You don't have any rules yet. Click \"Add new fetch\" to set one up, for example from a folder of games on your PC to Assets/snes/common on the card."
   },
   "firmware": {
     "current": "Current Firmware: v{version}",
@@ -242,8 +253,11 @@
       "search": "Search"
     },
     "item": {
-      "game_count": "{count, plural, =0 {No Games} one {# Game} other {# Games}}"
-    }
+      "game_count": "{count, plural, =0 {No Games} one {# Game} other {# Games}}",
+      "accepts": "Accepts",
+      "accepts_tip": "File types this core can load. Click to open its games folder."
+    },
+    "intro": "Click a core to open the folder its games go in. Each one shows the file types it accepts."
   },
   "image_editor": {
     "cancel": "Cancel",
@@ -263,18 +277,26 @@
   },
   "layout": {
     "cores": "Cores",
-    "fetch": "Fetch",
+    "fetch": "Copy Files In",
     "update": "Update",
     "firmware": "Firmware",
-    "palettes": "Palettes",
+    "palettes": "Game Boy Palettes",
     "games": "Games",
     "platforms": "Platforms",
-    "pocket_sync": "Pocket Sync",
+    "pocket_sync": "Home",
     "save_states": "Save States",
     "saves": "Saves",
     "screenshots": "Screenshots",
-    "plugins": "Plugins",
-    "settings": "Settings"
+    "settings": "Settings",
+    "core_sources": "Core Sources",
+    "clean_up": "Clean Up",
+    "brand": "Pocket Manager",
+    "group_cores": "Cores",
+    "group_card": "On the card",
+    "group_maintenance": "Maintenance",
+    "card": "Card",
+    "switch_card": "Switch card",
+    "downloads": "Downloads"
   },
   "update": {
     "overview": "{install_count, plural, =0 {No installed cores} one {# installed core} other {# installed cores}}, {update_count, plural, =0 {no updatable cores} one {# updatable core} other {# updatable cores}}, and {not_installed_count, plural, =0 {no installable cores} one {# installable core} other {# installable cores}}",
@@ -312,7 +334,6 @@
         "text": "This will skip all required files for this core, files can be installed later via the Cores tab"
       }
     },
-
     "donate_archive_org": "Some of these files are massive so please donate to the internet archive",
     "controls": {
       "filter_by_author": "Filter by Author {count, plural, =0 {} other {(#)}}",
@@ -352,7 +373,16 @@
         "in_progress": "Downloading file {file_name} ({file_bytes}) for {core_name} ({index}/{total})\n{remaining_bytes} remaining",
         "finished": "Downloaded required files ({index}/{total})"
       }
-    }
+    },
+    "select_core": "Select {core}",
+    "tick_updates": "Tick all updates",
+    "untick_updates": "Untick all updates",
+    "clear_installs": "Clear selected installs",
+    "selection_tip": "Updates start ticked. Tick any new cores you want to install.",
+    "start_both": "Update {u, plural, one {# core} other {# cores}} and install {i, plural, one {# selected} other {# selected}}",
+    "start_update": "Update {count, plural, one {# core} other {# cores}}",
+    "start_install": "Install {count} selected",
+    "start_none": "Tick cores to install or update"
   },
   "plugins": {
     "buttons": {
@@ -406,7 +436,9 @@
       "save": "Save",
       "reset": "Reset",
       "emu_credit": "GB emulator adapted from <1>roblouie/gameboy-emulator</1>"
-    }
+    },
+    "intro": "Colour schemes for original Game Boy games. Black-and-white Game Boy games only have 4 shades, and the Pocket can show them in any 4 colours you like (for example the classic green screen). Each palette here is a .pal file on the card in Assets/gb/common/Palettes.",
+    "intro_how": "Make a new one with \"New Palette\", get ready-made ones from \"Palette Town\", or paste a code someone shared. Then, while playing in a Game Boy core that supports custom palettes, load it from that core's menu on the Pocket."
   },
   "mister_sync": {
     "controls": {
@@ -435,7 +467,12 @@
   },
   "news_feed": {
     "last_updated": "Last updated <1></1>",
-    "updates_from": "Updates from the <1>OpenFPGA Library</1>"
+    "updates_from": "Updates from the <1>OpenFPGA Library</1>",
+    "kind": {
+      "new": "New",
+      "update": "Update"
+    },
+    "show_more": "Show more ({count} older)"
   },
   "platform_info": {
     "controls": {
@@ -675,7 +712,26 @@
   },
   "uninstall_core": {
     "confirm_text": "This will remove the core, but not any games, saves, library data, or platform information. Are you sure?",
-    "confirm_title": "Uninstall Core"
+    "confirm_title": "Uninstall Core",
+    "title": "Uninstall {core}",
+    "core_only": "Just the core",
+    "core_only_text": "Removes the core and its own settings and files. Your games and saves stay.",
+    "everything": "Remove everything",
+    "everything_text": "Also removes this core's saves and save states, plus games and platform files that no other installed core uses.",
+    "checking": "Checking what's on the card…",
+    "nothing": "Nothing left to remove.",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "kind": {
+      "core": "Core",
+      "config": "Settings",
+      "games": "Games",
+      "saves": "Saves",
+      "platform": "Platform"
+    },
+    "user_data_warning": "This deletes games and saves listed above for good. Back them up first if you might want them.",
+    "cancel": "Cancel",
+    "remove": "Remove ({size})",
+    "removing": "Removing…"
   },
   "zip_install": {
     "grouped_files": {
@@ -704,5 +760,126 @@
   "jobs": {
     "Running": "Cancel",
     "Stopping": "Cancelling..."
+  },
+  "core_sources": {
+    "title": "Core Sources",
+    "intro": "The core list comes from the openFPGA Library. Add your own sources here for cores that aren't in it, or to use a different version of one that is (for example a SNES core with save states). Cores from your sources show up in Update and Cores like any other core, and replace a Library core with the same name.",
+    "kind_github": "GitHub repository",
+    "kind_feed": "Feed URL (Library format)",
+    "placeholder_github": "owner/repository or https://github.com/owner/repository",
+    "placeholder_feed": "https://example.com/cores.json",
+    "prerelease": "Include pre-releases",
+    "add": "Add source",
+    "adding": "Checking…",
+    "remove": "Remove",
+    "none": "You haven't added any sources yet.",
+    "cores_found": "{count, plural, =0 {No cores found yet} one {# core: {names}} other {# cores: {names}}}",
+    "error": "Problem: {message}",
+    "refresh": "Check sources again",
+    "github_token_tip": "GitHub allows 60 lookups an hour without signing in. If you add lots of sources, add a GitHub token in Settings.",
+    "library_error": "Couldn't reach the openFPGA Library: {message}"
+  },
+  "clean_up": {
+    "title": "Clean Up",
+    "intro": "Finds files and folders left on the card by cores that are no longer installed. What's installed is read from the card itself, so cores added or removed by other apps count too.",
+    "scan": "Scan card",
+    "scanning": "Scanning…",
+    "rescan": "Scan again",
+    "nothing": "Nothing to clean up. Your card is tidy.",
+    "summary": "{installed, plural, one {# core installed} other {# cores installed}}, using {platforms, plural, one {# platform} other {# platforms}}.",
+    "unreadable": "These cores have a core.json that couldn't be read, so platform-wide folders aren't listed until they're fixed or removed: {cores}",
+    "group_config": "Settings and platform info",
+    "group_coreFiles": "Files that came with removed cores",
+    "group_empty": "Empty folders",
+    "group_userData": "Games and saves (not selected unless you tick them)",
+    "files": "{count, plural, =0 {empty} one {# file} other {# files}}, {size}",
+    "select_all": "Select all",
+    "select_none": "Select none",
+    "backup": "Move to a backup folder instead of deleting",
+    "remove": "Remove {count, plural, one {# item} other {# items}}",
+    "removing": "Removing…",
+    "confirm_delete": "Permanently delete {count, plural, one {# item} other {# items}}? This can't be undone.",
+    "confirm_userdata": "Your selection includes games or saves. Are you sure?",
+    "done": "Removed {count, plural, one {# item} other {# items}}.",
+    "done_backup": "Moved to {folder}",
+    "failed": "Couldn't remove {path}: {message}"
+  },
+  "home": {
+    "title": "Your Pocket",
+    "installed": "Installed cores",
+    "view_cores": "Browse cores",
+    "updates": "Core updates",
+    "review_updates": "Review and install",
+    "up_to_date": "Everything's up to date",
+    "firmware": "Firmware",
+    "current": "Up to date",
+    "new_firmware": "New firmware available",
+    "firmware_ok": "You're on the latest",
+    "quick_actions": "Quick actions",
+    "action_update": "Update & install cores",
+    "action_update_text": "See what's new and update in one go",
+    "action_sources": "Add a core source",
+    "action_sources_text": "Use cores from any GitHub repo",
+    "action_clean": "Clean up the card",
+    "action_clean_text": "Remove leftovers from removed cores",
+    "action_saves": "Back up saves",
+    "action_saves_text": "Make a copy of your game saves",
+    "based_on": "Based on"
+  },
+  "discover": {
+    "search": "Find alternatives on GitHub",
+    "searching": "Searching GitHub…",
+    "none_found": "No other versions with a Pocket release were found.",
+    "fork": "Fork",
+    "prerelease": "Pre-release",
+    "release": "Latest: {name} ({date})",
+    "add": "Add to Core Sources",
+    "added": "Added",
+    "unchecked": "{count, plural, one {# more repo wasn't checked} other {# more repos weren't checked}} to stay within GitHub's limits.",
+    "search_again": "Search again",
+    "note": "These are unofficial and not reviewed by anyone. Check a repo's page before installing it.",
+    "title": "Find unofficial cores",
+    "intro": "Search GitHub for cores and forks that aren't in the openFPGA Library, for example \"snes save states\".",
+    "placeholder": "What are you looking for? e.g. snes",
+    "alternatives": "Other versions of this core"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "intro": "Core installs and required files download in the background, so you can keep using the app. Pick where they go.",
+    "where_title": "Where new downloads go",
+    "dest_card": "Straight to the card",
+    "dest_card_text": "Each download is written to the Pocket's SD card as soon as it finishes.",
+    "dest_queue": "Queue on this PC, push later",
+    "dest_queue_text": "Downloads are kept in a folder on your PC. Push them to the card in one go when you're ready.",
+    "queue_folder": "Queue folder:",
+    "change": "Change…",
+    "use_default": "Use default",
+    "pick_queue_folder": "Choose a folder on your PC for queued downloads",
+    "queue_title": "Waiting on your PC: {count, plural, one {# item} other {# items}} ({size})",
+    "queue_text": "{files, plural, one {# file is} other {# files are}} ready to copy to the card. They're removed from your PC once they're on the card.",
+    "open_folder": "Open folder",
+    "discard": "Discard",
+    "discard_confirm": "Delete everything waiting in the queue folder? Nothing on the card changes.",
+    "push": "Push to card",
+    "pushing": "Pushing to card…",
+    "push_task": "Push queue to card",
+    "activity": "Activity",
+    "clear_finished": "Clear finished",
+    "nothing_yet": "Nothing downloaded yet. Install or update a core and it shows up here.",
+    "cancel": "Cancel",
+    "to_card": "To card",
+    "to_queue": "To PC queue",
+    "open_downloads": "Open Downloads",
+    "more_waiting": "{count, plural, one {# more waiting} other {# more waiting}}",
+    "queue_ready": "Queue ready to push",
+    "queue_ready_detail": "{count, plural, one {# item} other {# items}}, {size}",
+    "added": "Added to Downloads",
+    "status": {
+      "waiting": "Waiting",
+      "running": "Working",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    }
   }
 }

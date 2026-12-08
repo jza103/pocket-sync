@@ -24,6 +24,7 @@ import { PocketSyncConfigSelector } from "../../jotai/config/selectors"
 import { useAtomValue } from "jotai"
 import { aiCheckAtom } from "../../jotai/cores/atoms"
 import { useMemo } from "react"
+import { coreRanksAtom } from "../../jotai/cores/popularity"
 
 type CoreItemProps = {
   coreName: string
@@ -59,10 +60,11 @@ export const CoreItem = ({ coreName, onClick }: CoreItemProps) => {
         platform.category || "",
         `${platform.year}`,
       ]}
-      otherFn={({ onlyUpdates, category }) => {
+      otherFn={({ onlyUpdates, category, onlySaveStates }) => {
         if (category !== "All") {
           if (platform.category !== category) return false
         }
+        if (onlySaveStates && !core.framework.sleep_supported) return false
 
         if (!onlyUpdates) return true
         return canUpdate !== null
@@ -84,6 +86,10 @@ export const CoreItem = ({ coreName, onClick }: CoreItemProps) => {
           <div className="cores__author-tag">
             <img className="cores__author-tag-image" src={imageSrc} />
             {core.metadata.author}
+          </div>
+          <div className="cores__badges">
+            {core.framework.sleep_supported && <SaveStatesBadge />}
+            <RankBadge coreId={coreName} />
           </div>
         </div>
         {inventoryItem && inventoryItem.releases[0].updaters?.license && (
@@ -120,6 +126,8 @@ export const NotInstalledCoreItem = ({
   const version = inventoryItem.releases[0].core.metadata.version
   const platform_id = inventoryItem.releases[0].core.metadata.platform_ids[0]
   const requires_license = inventoryItem.releases[0].updaters?.license
+  const sleepSupported =
+    inventoryItem.releases[0].core.framework?.sleep_supported === true
 
   const imageUrl = useAtomValue(
     PlatformInventoryImageSelectorFamily(platform_id)
@@ -145,7 +153,8 @@ export const NotInstalledCoreItem = ({
   return (
     <SearchContextSelfHidingConsumer
       fields={[platform_id, identifier, inventoryItem.repository?.owner || ""]}
-      otherFn={({ category }) => {
+      otherFn={({ category, onlySaveStates }) => {
+        if (onlySaveStates && !sleepSupported) return false
         if (category === "All") return true
         return category === platform?.category
       }}
@@ -178,6 +187,10 @@ export const NotInstalledCoreItem = ({
 
             {author}
           </div>
+          <div className="cores__badges">
+            {sleepSupported && <SaveStatesBadge />}
+            <RankBadge coreId={identifier} />
+          </div>
           {requires_license && <SponsorBanner />}
         </div>
       </div>
@@ -193,6 +206,38 @@ const SponsorBanner = () => {
       title={t("requires_license.all")}
     >
       <KeyIcon />
+    </div>
+  )
+}
+
+export const SaveStatesBadge = ({ inline }: { inline?: boolean }) => {
+  const { t } = useTranslation("cores")
+  return (
+    <div
+      className={`cores__save-states ${inline ? "cores__save-states--inline" : ""}`}
+      title={t("save_states_tip")}
+    >
+      {t("save_states_badge")}
+    </div>
+  )
+}
+
+const compact = new Intl.NumberFormat(undefined, { notation: "compact" })
+
+export const RankBadge = ({ coreId, inline }: { coreId: string; inline?: boolean }) => {
+  const { t } = useTranslation("cores")
+  const ranks = useAtomValue(coreRanksAtom)
+  const r = ranks.get(coreId)
+  if (!r) return null
+  return (
+    <div
+      className={`cores__rank cores__rank--${r.rank === 1 ? "top" : "other"} ${
+        inline ? "cores__save-states--inline" : ""
+      }`}
+      title={t("rank_tip", { downloads: r.downloads, of: r.of })}
+    >
+      {r.rank === 1 ? `★ ${t("most_popular")}` : t("rank", { rank: r.rank, of: r.of })}
+      {` · ${compact.format(r.downloads)}`}
     </div>
   )
 }

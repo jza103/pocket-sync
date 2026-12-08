@@ -1,8 +1,6 @@
 import { ReactNode, Suspense, useEffect, useRef, useState } from "react"
 import "./index.css"
 
-import { mainWindowSelector } from "../../jotai/selectors"
-import { useAtomValue } from "jotai"
 import { Loader } from "../loader"
 
 type ModalProps = {

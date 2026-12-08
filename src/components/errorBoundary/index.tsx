@@ -53,11 +53,7 @@ export class ErrorBoundary extends Component<
           </h1>
           {shouldShowReportTip && (
             <Tip>
-              <Link
-                href={"https://github.com/neil-morrison44/pocket-sync/issues"}
-              >
-                <Trans i18nKey="error:report"></Trans>
-              </Link>
+              <Trans i18nKey="error:report"></Trans>
             </Tip>
           )}
           <ViewDebug />

@@ -1,4 +1,5 @@
-import { invoke } from "@tauri-apps/api/core"
+import { invoke } from "../host/core"
+import { open as openDialog } from "../host/dialog"
 import {
   FileCopy,
   FirmwareInfo,
@@ -12,10 +13,17 @@ import {
   PlatformId,
   UpdatersJSON,
 } from "../types"
-import { debug } from "@tauri-apps/plugin-log"
-import { path } from "@tauri-apps/api"
+import { debug } from "../host/log"
+import { path } from "../host/path"
 
-export const invokeOpenPocket = async () => invoke<string | null>("open_pocket")
+export const invokeOpenPocket = async () => {
+  const picked = await openDialog({
+    directory: true,
+    title: "Choose your Pocket's SD card",
+  })
+  if (!picked) return null
+  return invokeOpenPocketFolder(picked)
+}
 
 export const invokeOpenPocketFolder = async (path: string) =>
   invoke<string | null>("open_pocket_folder", {
@@ -69,10 +77,27 @@ export const invokeFileExists = async (path: string) =>
     path,
   })
 
-export const invokeUninstallCore = async (coreName: string) =>
+export const invokeUninstallCore = async (
+  coreName: string,
+  everything = false
+) =>
   invoke<boolean>("uninstall_core", {
     coreName,
+    everything,
   })
+
+export type UninstallItem = {
+  path: string
+  kind: "core" | "config" | "games" | "saves" | "platform"
+  size: number
+  fileCount: number
+}
+
+export const invokeUninstallPreview = (coreName: string, everything: boolean) =>
+  invoke<UninstallItem[]>("uninstall_preview", { coreName, everything })
+
+export const invokeListInstalledCores = () =>
+  invoke<string[]>("list_installed_cores")
 
 export const invokeBackupSaves = async (
   savePaths: string[],
@@ -333,6 +358,7 @@ export const invokeInstallAndUpdateCores = async (args: {
     archive_url?: string
     include_alternate_files: boolean
     fast_downloads: boolean
+    github_token?: string | null
   }
 }): Promise<void> => {
   const result = await invoke<void>("install_and_update_cores", args)
@@ -343,3 +369,173 @@ export const invokeGetAllUpdatersFiles = async (): Promise<
 > => {
   return await invoke<Record<string, UpdatersJSON>>("get_all_updaters_files")
 }
+
+// ---------- Pocket Manager additions ----------
+
+export type CustomSource = {
+  kind: "github" | "feed"
+  value: string
+  prerelease: boolean
+}
+
+export const invokeListCustomSources = () =>
+  invoke<CustomSource[]>("list_custom_sources")
+
+export const invokeAddCustomSource = (
+  kind: CustomSource["kind"],
+  value: string,
+  prerelease: boolean
+) => invoke<CustomSource[]>("add_custom_source", { kind, value, prerelease })
+
+export const invokeRemoveCustomSource = (value: string) =>
+  invoke<CustomSource[]>("remove_custom_source", { value })
+
+export type OrphanRisk = "config" | "coreFiles" | "empty" | "userData"
+
+export type OrphanItem = {
+  path: string
+  isDir: boolean
+  risk: OrphanRisk
+  reason: string
+  size: number
+  fileCount: number
+  selectedByDefault: boolean
+}
+
+export type OrphanScan = {
+  items: OrphanItem[]
+  installedCores: string[]
+  platformsInUse: string[]
+  unreadableCores: string[]
+}
+
+export const invokeScanForOrphans = () => invoke<OrphanScan>("scan_for_orphans")
+
+export const invokeRemoveOrphans = (paths: string[], backup: boolean) =>
+  invoke<{
+    removed: string[]
+    failed: [string, string][]
+    backupFolder: string | null
+  }>("remove_orphans", { paths, backup })
+
+export type DiscoveredRepo = {
+  fullName: string
+  description: string | null
+  stars: number
+  pushedAt: string | null
+  isFork: boolean
+  foundBy: "fork" | "search"
+  releaseName: string | null
+  releaseDate: string | null
+  prerelease: boolean
+  zipName: string | null
+}
+
+export const invokeDiscoverCoreRepos = (args: {
+  repo: string | null
+  terms: string[]
+  exclude: string[]
+  githubToken: string | null
+  force?: boolean
+}) =>
+  invoke<{
+    repos: DiscoveredRepo[]
+    unchecked: number
+    warning: string | null
+  }>("discover_core_repos", args)
+
+// ---------- background downloads ----------
+
+export type TransferDestination = "card" | "queue"
+export type TransferStatus =
+  | "waiting"
+  | "running"
+  | "done"
+  | "failed"
+  | "cancelled"
+
+export type TransferTask = {
+  id: number
+  kind: "core" | "required_files" | "push"
+  coreId: string | null
+  label: string
+  destination: TransferDestination
+  status: TransferStatus
+  progress: number | null
+  detail: string | null
+  error: string | null
+  bytesDone: number
+  addedAt: number
+}
+
+export type TransfersSnapshot = {
+  tasks: TransferTask[]
+  queue: {
+    dir: string
+    items: { coreId: string | null; label: string; bytes: number; addedAt: number }[]
+    fileCount: number
+    bytes: number
+  }
+  settings: {
+    destination: TransferDestination
+    queueDir: string | null
+    defaultQueueDir: string
+  }
+}
+
+export type RequiredFilesOptions = {
+  archiveUrl: string
+  includeAlts: boolean
+  turbo: boolean
+}
+
+export const invokeTransfersSnapshot = () =>
+  invoke<TransfersSnapshot>("transfers_snapshot")
+
+export const invokeTransfersSetSettings = (
+  destination: TransferDestination,
+  queueDir: string | null
+) =>
+  invoke<TransfersSnapshot>("transfers_set_settings", {
+    destination,
+    queueDir,
+  })
+
+export const invokeTransfersAddCore = (args: {
+  coreId: string
+  label: string
+  url: string
+  update: boolean
+  retainPlatformFiles?: boolean
+  githubToken?: string | null
+  required?: RequiredFilesOptions | null
+  destination?: TransferDestination
+}) => invoke<number>("transfers_add_core", args)
+
+export const invokeTransfersAddRequiredFiles = (args: {
+  coreId: string
+  label: string
+  files: DataSlotFile[]
+  archiveUrl: string
+  turbo?: boolean
+  destination?: TransferDestination
+}) => invoke<number>("transfers_add_required_files", args)
+
+export const invokeTransfersPush = () => invoke<number>("transfers_push")
+export const invokeTransfersCancel = (id: number) =>
+  invoke<void>("transfers_cancel", { id })
+export const invokeTransfersClearFinished = () =>
+  invoke<void>("transfers_clear_finished")
+export const invokeTransfersDiscardQueue = () =>
+  invoke<void>("transfers_discard_queue")
+
+export type Popularity = {
+  counts: Record<string, number>
+  unchecked: string[]
+  warning: string | null
+}
+
+export const invokeCorePopularity = (
+  repos: string[],
+  githubToken: string | null
+) => invoke<Popularity>("core_popularity", { repos, githubToken })
