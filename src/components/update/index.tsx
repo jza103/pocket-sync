@@ -1,4 +1,4 @@
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { atom, useAtom, useAtomValue, useSetAtom } from "jotai"
 import { useTranslation } from "react-i18next"
 import {
   CoreInfoSelectorFamily,
@@ -36,7 +36,12 @@ import "./index.css"
 import { PocketSyncConfigSelector } from "../../jotai/config/selectors"
 import { confirm } from "../../host/dialog"
 import { useInstallCore } from "../../hooks/useInstallCore"
-import { SaveStatesBadge } from "../cores/item"
+import { RankBadge, SaveStatesBadge } from "../cores/item"
+import {
+  coreRanksAtom,
+  mainPlatformOf,
+  platformNamesAtom,
+} from "../../jotai/cores/popularity"
 import { OnlyLoadsWhenShown } from "../../utils/onlyLoadsWhenShown"
 import { InstalledCoreImage, NotInstalledCoreImage } from "./shared"
 import {
@@ -45,6 +50,51 @@ import {
 } from "../../jotai/update/atom"
 import { OtherFilterType, UpdateControls } from "./controls"
 import { currentViewAtom } from "../../jotai/view/atoms"
+
+/** Cores ticked on the Update page. Updates start ticked, installs don't. */
+const selectedCoresAtom = atom<Set<string>>(new Set<string>())
+const untickedUpdatesAtom = atom<Set<string>>(new Set<string>())
+
+const useToggle = (coreName: string, isUpdate: boolean) => {
+  const [selected, setSelected] = useAtom(selectedCoresAtom)
+  const [unticked, setUnticked] = useAtom(untickedUpdatesAtom)
+  const checked = isUpdate ? !unticked.has(coreName) : selected.has(coreName)
+  const toggle = () => {
+    if (isUpdate) {
+      const n = new Set(unticked)
+      if (n.has(coreName)) n.delete(coreName)
+      else n.add(coreName)
+      setUnticked(n)
+    } else {
+      const n = new Set(selected)
+      if (n.has(coreName)) n.delete(coreName)
+      else n.add(coreName)
+      setSelected(n)
+    }
+  }
+  return { checked, toggle }
+}
+
+const RowCheckbox = ({
+  coreName,
+  isUpdate,
+}: {
+  coreName: string
+  isUpdate: boolean
+}) => {
+  const { checked, toggle } = useToggle(coreName, isUpdate)
+  const { t } = useTranslation("update")
+  return (
+    <input
+      type="checkbox"
+      className="update__check"
+      checked={checked}
+      aria-label={t("select_core", { core: coreName })}
+      onClick={(e) => e.stopPropagation()}
+      onChange={toggle}
+    />
+  )
+}
 
 export const Update = () => {
   const [updateFilterDefaultsOptions, setUpdateFilterDefaultsOptions] = useAtom(
@@ -125,13 +175,19 @@ type UpdateOptionsProps = {
 
 const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
   const { t } = useTranslation("update")
-  const [selectedCores, setSelectedCores] = useState<{
+  const [visible, setVisible] = useState<{
     install: string[]
     update: string[]
   }>({ install: [], update: [] })
+  const [selected, setSelected] = useAtom(selectedCoresAtom)
+  const [unticked, setUnticked] = useAtom(untickedUpdatesAtom)
 
   const config = useAtomValue(PocketSyncConfigSelector)
   const { installCore } = useInstallCore()
+
+  // Only act on rows that are shown with the current filters.
+  const toUpdate = visible.update.filter((c) => !unticked.has(c))
+  const toInstall = visible.install.filter((c) => selected.has(c))
 
   const startCallback = useCallback(async () => {
     if (config.archive_url === "" || config.archive_url === null) {
@@ -146,19 +202,18 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
     }
 
     // Each core becomes its own background download (see Downloads).
-    for (const core of [...selectedCores.update, ...selectedCores.install]) {
+    for (const core of [...toUpdate, ...toInstall]) {
       await installCore(core)
     }
+    setSelected(new Set())
     onStart()
-  }, [config, selectedCores, installCore])
+  }, [config, toUpdate, toInstall, installCore])
 
-  // bad React but I don't care,
-  // can't think of a better way to have each core item manage wether it's hidden or shown
-  // & also list them all
+  // Rows hide themselves when filtered out, so read what's shown from the list.
   useEffect(() => {
-    const updateSelectedCores = () => {
+    const read = () => {
       const list = listElement
-      setSelectedCores({
+      setVisible({
         install: Array.from(list?.children ?? [])
           .filter((i) => (i as HTMLElement).dataset.installtype === "install")
           .map((i) => (i as HTMLElement).dataset.corename ?? ""),
@@ -168,8 +223,8 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
       })
     }
 
-    updateSelectedCores()
-    const o = new MutationObserver(updateSelectedCores)
+    read()
+    const o = new MutationObserver(read)
     const list = listElement
     if (!list) return
     o.observe(list, { childList: true })
@@ -177,16 +232,47 @@ const UpdateOptions = ({ onStart, listElement }: UpdateOptionsProps) => {
     return () => {
       o.disconnect()
     }
-  }, [setSelectedCores, listElement])
+  }, [setVisible, listElement])
+
+  const nothing = toUpdate.length + toInstall.length === 0
 
   return (
     <div className="update__action-buttons">
-      <div className="update__options"></div>
-      <button className="update__action-button-start" onClick={startCallback}>
-        {t("start_button", {
-          update_count: selectedCores.update.length,
-          install_count: selectedCores.install.length,
-        })}
+      <div className="update__selection">
+        {visible.update.length > 0 && (
+          <button
+            onClick={() =>
+              setUnticked(
+                toUpdate.length === visible.update.length
+                  ? new Set(visible.update)
+                  : new Set()
+              )
+            }
+          >
+            {toUpdate.length === visible.update.length
+              ? t("untick_updates")
+              : t("tick_updates")}
+          </button>
+        )}
+        {toInstall.length > 0 && (
+          <button onClick={() => setSelected(new Set())}>
+            {t("clear_installs")}
+          </button>
+        )}
+        <span className="update__selection-count">{t("selection_tip")}</span>
+      </div>
+      <button
+        className="button--primary"
+        disabled={nothing}
+        onClick={startCallback}
+      >
+        {toUpdate.length && toInstall.length
+          ? t("start_both", { u: toUpdate.length, i: toInstall.length })
+          : toUpdate.length
+          ? t("start_update", { count: toUpdate.length })
+          : toInstall.length
+          ? t("start_install", { count: toInstall.length })
+          : t("start_none")}
       </button>
     </div>
   )
@@ -234,11 +320,27 @@ const CoreList = ({ ref }: { ref: Ref<HTMLDivElement> }) => {
     installedCoresWithUpdatesSelector
   )
 
+  const coreInventory = useAtomValue(coreInventoryAtom)
+  const names = useAtomValue(platformNamesAtom)
+  const ranks = useAtomValue(coreRanksAtom)
+
+  // Grouped by system, most downloaded first, so alternatives sit together.
   const notInstalledList = useMemo(() => {
     const installed = new Set(coresList)
     const inventory = new Set(inventoryCoreList)
-    return Array.from(inventory.difference(installed))
-  }, [coresList, inventoryCoreList])
+    const byId = new Map(coreInventory.cores.data.map((i) => [i.id, i]))
+    const system = (id: string) => {
+      const item = byId.get(id)
+      const p = item ? mainPlatformOf(item) : id
+      return (names.get(p) ?? p).toLowerCase()
+    }
+    return Array.from(inventory.difference(installed)).sort(
+      (a, b) =>
+        system(a).localeCompare(system(b)) ||
+        (ranks.get(b)?.downloads ?? -1) - (ranks.get(a)?.downloads ?? -1) ||
+        a.localeCompare(b)
+    )
+  }, [coresList, inventoryCoreList, coreInventory, names, ranks])
 
   return (
     <div className="update__list" ref={ref}>
@@ -310,6 +412,7 @@ const InstalledCoreItem = ({
       data-installtype="update"
       onClick={() => setViewAndSubview({ view: "Cores", selected: coreName })}
     >
+      <RowCheckbox coreName={coreName} isUpdate />
       <Suspense>
         <OnlyLoadsWhenShown height={40} className="update__list-item-name">
           <InstalledCoreImage coreName={coreName} />
@@ -318,6 +421,9 @@ const InstalledCoreItem = ({
       <div className="update__list-item-name">
         {name}
         {sleep && <SaveStatesBadge inline />}
+        <Suspense>
+          <RankBadge coreId={coreName} inline />
+        </Suspense>
       </div>
       <div className="update__list-item-author">
         <img className="update__list-item-author-image" src={authorImageUrl} />
@@ -404,12 +510,16 @@ const NotInstalledCoreItem = ({ coreName }: { coreName: string }) => {
       data-installtype="install"
       onClick={() => setViewAndSubview({ view: "Cores", selected: coreName })}
     >
+      <RowCheckbox coreName={coreName} isUpdate={false} />
       <Suspense>
         <NotInstalledCoreImage coreName={coreName} />
       </Suspense>
       <div className="update__list-item-name">
         {name}
         {sleep && <SaveStatesBadge inline />}
+        <Suspense>
+          <RankBadge coreId={coreName} inline />
+        </Suspense>
       </div>
       <div className="update__list-item-author">
         <img className="update__list-item-author-image" src={authorImageUrl} />

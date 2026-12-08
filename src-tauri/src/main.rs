@@ -278,7 +278,7 @@ fn main() {
         .unwrap_or(47615);
 
     let app_dir = host::app_dir();
-    let data_dir = app_dir.join("data");
+    let data_dir = host::data_dir_for(&app_dir);
     let _ = std::fs::create_dir_all(&data_dir);
     // Zips dropped onto the window from a previous run.
     let _ = std::fs::remove_dir_all(data_dir.join("uploads"));
@@ -332,6 +332,7 @@ fn main() {
         let handler: bridge::Handler = Arc::new(bridge::generate_handler![
             open_pocket,
             open_pocket_folder,
+            discover::core_popularity,
             transfers::transfers_snapshot,
             transfers::transfers_set_settings,
             transfers::transfers_add_core,

@@ -170,3 +170,10 @@
   display: flex;
   align-items: center;
 }
+
+.palettes__intro {
+  text-align: left;
+  color: var(--muted-text);
+  padding: 4px 16px;
+  max-width: 900px;
+}

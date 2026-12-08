@@ -75,6 +75,8 @@ struct GhRelease {
 #[derive(Deserialize)]
 struct GhAsset {
     name: String,
+    #[serde(default)]
+    download_count: u64,
 }
 
 static CACHE: Lazy<Mutex<HashMap<String, (Instant, DiscoverResult)>>> =
@@ -287,4 +289,109 @@ mod tests {
         assert!(!is_pocket_zip("snes_MiSTer.zip"));
         assert!(!is_pocket_zip("notes.txt"));
     }
+}
+
+// ---------- popularity ----------
+
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Popularity {
+    /// "owner/repo" -> total downloads of the Pocket zips over all releases
+    counts: HashMap<String, u64>,
+    /// Repos not looked up this time (GitHub limit reached).
+    unchecked: Vec<String>,
+    warning: Option<String>,
+}
+
+const POPULARITY_TTL_SECS: u64 = 24 * 60 * 60;
+const MAX_POPULARITY_LOOKUPS: usize = 40;
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// A few KB of download counts, kept for a day so opening the Cores page
+/// doesn't use up GitHub's 60 lookups an hour.
+fn popularity_file(info: &crate::host::HostInfo) -> std::path::PathBuf {
+    info.data_dir.join("cache").join("popularity.json")
+}
+
+#[bridge::command]
+pub async fn core_popularity(
+    repos: Vec<String>,
+    github_token: Option<String>,
+    info: bridge::State<'_, crate::host::HostInfo>,
+) -> Result<Popularity, String> {
+    let path = popularity_file(&info);
+    let mut cache: HashMap<String, (u64, u64)> = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let now = now_secs();
+    let mut out = Popularity::default();
+    let mut todo = Vec::new();
+    for r in repos {
+        let r = r.trim().to_string();
+        if r.split('/').count() != 2 || r.contains("..") {
+            continue;
+        }
+        match cache.get(&r.to_lowercase()) {
+            Some((count, at)) if now.saturating_sub(*at) < POPULARITY_TTL_SECS => {
+                out.counts.insert(r, *count);
+            }
+            _ => todo.push(r),
+        }
+    }
+    let gh = Gh {
+        client: reqwest::Client::builder()
+            .user_agent("pocket-manager")
+            .build()
+            .map_err(|e| e.to_string())?,
+        token: github_token.filter(|t| !t.is_empty()),
+    };
+    let mut changed = false;
+    let mut limited = false;
+    for (i, r) in todo.iter().enumerate() {
+        if limited || i >= MAX_POPULARITY_LOOKUPS {
+            out.unchecked.push(r.clone());
+            continue;
+        }
+        match gh.get::<Vec<GhRelease>>(&format!("/repos/{r}/releases?per_page=100")).await {
+            Ok(releases) => {
+                let count: u64 = releases
+                    .iter()
+                    .filter(|r| !r.draft)
+                    .flat_map(|r| r.assets.iter())
+                    .filter(|a| is_pocket_zip(&a.name))
+                    .map(|a| a.download_count)
+                    .sum();
+                cache.insert(r.to_lowercase(), (count, now));
+                out.counts.insert(r.clone(), count);
+                changed = true;
+            }
+            Err(GhError::RateLimited) => {
+                limited = true;
+                out.unchecked.push(r.clone());
+            }
+            Err(GhError::Other(e)) => {
+                log::warn!("popularity for {r}: {e}");
+                out.unchecked.push(r.clone());
+            }
+        }
+    }
+    if limited {
+        out.warning = Some(
+            "GitHub's lookup limit was reached, so some cores have no download count yet. Add a GitHub token in Settings or try again later.".into(),
+        );
+    }
+    if changed {
+        if let Some(p) = path.parent() {
+            let _ = std::fs::create_dir_all(p);
+        }
+        let _ = std::fs::write(&path, serde_json::to_string(&cache).unwrap_or_default());
+    }
+    Ok(out)
 }

@@ -28,6 +28,11 @@ import {
   sortingOptionAtom,
 } from "../../jotai/cores/atoms"
 import { useAtom, useAtomValue } from "jotai"
+import {
+  coreRanksAtom,
+  mainPlatformOf,
+  platformNamesAtom,
+} from "../../jotai/cores/popularity"
 import { useSmoothedAtomValue } from "../../utils/jotai"
 
 export const Cores = () => {
@@ -126,66 +131,60 @@ const CoreList = ({
   const coresList = useAtomValue(coresListSelector)
   const coreInventory = useSmoothedAtomValue(coreInventoryAtom)
 
+  const names = useAtomValue(platformNamesAtom)
+  const ranks = useAtomValue(coreRanksAtom)
+  const byId = useMemo(
+    () => new Map(coreInventory.cores.data.map((i) => [i.id, i])),
+    [coreInventory.cores.data]
+  )
+
+  const compare = useCallback(
+    (a: string, b: string) => {
+      const ia = byId.get(a)
+      const ib = byId.get(b)
+      const coreName = (id: string) => {
+        const [author, core] = id.split(".")
+        return `${core}.${author}`.toLowerCase()
+      }
+      const downloads = (id: string) => ranks.get(id)?.downloads ?? -1
+      const system = (id: string, i?: InventoryItem) => {
+        const p = i ? mainPlatformOf(i) : id.split(".")[1] ?? id
+        return (names.get(p) ?? p).toLowerCase()
+      }
+      switch (sortMode) {
+        case "last_update": {
+          const da = ia ? Date.parse(ia.releases[0].core.metadata.date_release) : 0
+          const db = ib ? Date.parse(ib.releases[0].core.metadata.date_release) : 0
+          return db - da
+        }
+        case "popular":
+          return downloads(b) - downloads(a) || coreName(a).localeCompare(coreName(b))
+        case "name":
+          return coreName(a).localeCompare(coreName(b))
+        case "system":
+        default:
+          return (
+            system(a, ia).localeCompare(system(b, ib)) ||
+            downloads(b) - downloads(a) ||
+            coreName(a).localeCompare(coreName(b))
+          )
+      }
+    },
+    [byId, names, ranks, sortMode]
+  )
+
   const notInstalledCores = useMemo(
     () =>
       coreInventory.cores.data
         .filter(({ id }) => !coresList.includes(id))
-        .sort((a, b) => {
-          const dateA = new Date(a.releases[0].core.metadata.date_release)
-          const dateB = new Date(b.releases[0].core.metadata.date_release)
-          switch (sortMode) {
-            case "last_update":
-              return dateB.getTime() - dateA.getTime()
-            case "name":
-            default:
-              return a.id.localeCompare(b.id)
-          }
-        }),
-    [coreInventory.cores.data, coresList, sortMode]
+        .sort((a, b) => compare(a.id, b.id)),
+    [coreInventory.cores.data, coresList, compare]
   )
 
-  const sortedList = useMemo(() => {
-    switch (sortMode) {
-      case "last_update":
-        return [...coresList].sort((a, b) => {
-          const inventoryItemA = coreInventory.cores.data.find(
-            ({ id }) => id === a
-          )
-          const inventoryItemB = coreInventory.cores.data.find(
-            ({ id }) => id === b
-          )
-
-          if (!inventoryItemA || !inventoryItemB) {
-            if (!inventoryItemA && !inventoryItemB) return 0
-            if (inventoryItemA && !inventoryItemB) return -1
-            if (!inventoryItemA && inventoryItemB) return 1
-          }
-
-          const dateA = new Date(
-            (inventoryItemA as InventoryItem).releases[0].core.metadata
-              .date_release
-          )
-          const dateB = new Date(
-            (inventoryItemB as InventoryItem).releases[0].core.metadata
-              .date_release
-          )
-
-          return dateB.getTime() - dateA.getTime()
-        })
-
-      case "name":
-      default:
-        return [...coresList].sort((a, b) => {
-          const [authorA, coreA] = a.split(".")
-          const switchedA = `${coreA}.${authorA}`
-
-          const [authorB, coreB] = b.split(".")
-          const switchedB = `${coreB}.${authorB}`
-
-          return switchedA.localeCompare(switchedB)
-        })
-    }
-  }, [coreInventory.cores.data, coresList, sortMode])
+  const sortedList = useMemo(
+    () => [...coresList].sort(compare),
+    [coresList, compare]
+  )
 
   return (
     <>
@@ -250,7 +249,7 @@ const SortModeOption = ({
   const { t } = useTranslation("cores")
   return (
     <ControlsSelect
-      options={["name", "last_update"]}
+      options={["system", "popular", "name", "last_update"]}
       selected={sortMode}
       onChange={setSortMode}
       i18nPrefix="cores:controls.sort_options"

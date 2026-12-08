@@ -23,6 +23,25 @@ pub fn app_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// Where the app keeps its settings, cache and logs. Normally `data` next to
+/// the exe. When the exe sits right in the card's root, use
+/// `<card>/PocketManager/data` instead so the card root doesn't get a
+/// generic `data` folder (and an older one is moved there).
+pub fn data_dir_for(app_dir: &Path) -> PathBuf {
+    if !check_if_folder_looks_like_pocket(&app_dir.to_path_buf()) {
+        return app_dir.join("data");
+    }
+    let dir = app_dir.join("PocketManager").join("data");
+    let old = app_dir.join("data");
+    let old_is_ours = old.join("logs").join("pocket-manager.log").exists()
+        || old.join("settings").exists() && old.join("cache").exists();
+    if old_is_ours && !dir.exists() {
+        let _ = std::fs::create_dir_all(app_dir.join("PocketManager"));
+        let _ = std::fs::rename(&old, &dir);
+    }
+    dir
+}
+
 /// The exe is expected to sit in its own folder at the root of the card
 /// (e.g. `E:\PocketManager\PocketManager.exe`), but also accept it being
 /// directly in the card root.

@@ -528,3 +528,14 @@ export const invokeTransfersClearFinished = () =>
   invoke<void>("transfers_clear_finished")
 export const invokeTransfersDiscardQueue = () =>
   invoke<void>("transfers_discard_queue")
+
+export type Popularity = {
+  counts: Record<string, number>
+  unchecked: string[]
+  warning: string | null
+}
+
+export const invokeCorePopularity = (
+  repos: string[],
+  githubToken: string | null
+) => invoke<Popularity>("core_popularity", { repos, githubToken })

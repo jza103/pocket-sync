@@ -338,7 +338,9 @@ pub async fn scan_for_orphans(
     if root.as_os_str().is_empty() {
         return Err("No Pocket card is open".into());
     }
-    let skip = vec![info.app_dir.clone()];
+    // Skip the app's own data, not the folder the exe is in: that may be the
+    // card root itself.
+    let skip = vec![info.data_dir.clone()];
     tokio::task::spawn_blocking(move || scan(&root, &skip))
         .await
         .map_err(|e| e.to_string())
@@ -372,7 +374,7 @@ pub async fn remove_orphans(
     let _write_lock = file_locks.write().await;
 
     tokio::task::spawn_blocking(move || {
-        let current = scan(&root, &[app_dir.clone()]);
+        let current = scan(&root, &[data_dir.clone()]);
         let allowed: HashSet<&str> = current.items.iter().map(|i| i.path.as_str()).collect();
 
         let backup_folder = backup.then(|| {

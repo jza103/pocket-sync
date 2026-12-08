@@ -76,7 +76,7 @@
   gap: 4px;
   align-content: start;
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto auto 1fr auto;
   column-gap: 24px;
   row-gap: 6px;
   grid-auto-flow: row;
@@ -110,8 +110,8 @@
   display: grid;
   padding-inline: 12px;
   grid-template-areas:
-    "i n v l"
-    "i a d s";
+    "c i n v l"
+    "c i a d s";
   grid-template-columns: subgrid;
   cursor: pointer;
   &:hover {
@@ -119,9 +119,6 @@
       var(--info-colour),
       var(--selection-colour) 25%
     );
-  }
-  &:active {
-    transform: scale(0.95);
   }
 }
 
@@ -183,8 +180,11 @@
 
 .update__action-buttons {
   padding: 12px;
-  background: var(--hover-colour);
-  border-top: 2px solid white;
+  background: var(--surface-colour);
+  border-top: 1px solid var(--border-colour);
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   display: flex;
   justify-content: space-between;
 }
@@ -392,4 +392,27 @@
 
 .update__modal-progress-bar {
   width: 100%;
+}
+
+.update__check {
+  grid-area: c;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent-colour);
+  cursor: pointer;
+}
+
+.update__list-item--selected {
+  outline: 1px solid var(--accent-colour);
+}
+
+.update__selection {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.update__selection-count {
+  color: var(--muted-text);
 }

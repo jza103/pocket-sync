@@ -24,6 +24,7 @@ import { PocketSyncConfigSelector } from "../../jotai/config/selectors"
 import { useAtomValue } from "jotai"
 import { aiCheckAtom } from "../../jotai/cores/atoms"
 import { useMemo } from "react"
+import { coreRanksAtom } from "../../jotai/cores/popularity"
 
 type CoreItemProps = {
   coreName: string
@@ -86,7 +87,10 @@ export const CoreItem = ({ coreName, onClick }: CoreItemProps) => {
             <img className="cores__author-tag-image" src={imageSrc} />
             {core.metadata.author}
           </div>
-          {core.framework.sleep_supported && <SaveStatesBadge />}
+          <div className="cores__badges">
+            {core.framework.sleep_supported && <SaveStatesBadge />}
+            <RankBadge coreId={coreName} />
+          </div>
         </div>
         {inventoryItem && inventoryItem.releases[0].updaters?.license && (
           <SponsorBanner />
@@ -183,7 +187,10 @@ export const NotInstalledCoreItem = ({
 
             {author}
           </div>
-          {sleepSupported && <SaveStatesBadge />}
+          <div className="cores__badges">
+            {sleepSupported && <SaveStatesBadge />}
+            <RankBadge coreId={identifier} />
+          </div>
           {requires_license && <SponsorBanner />}
         </div>
       </div>
@@ -211,6 +218,26 @@ export const SaveStatesBadge = ({ inline }: { inline?: boolean }) => {
       title={t("save_states_tip")}
     >
       {t("save_states_badge")}
+    </div>
+  )
+}
+
+const compact = new Intl.NumberFormat(undefined, { notation: "compact" })
+
+export const RankBadge = ({ coreId, inline }: { coreId: string; inline?: boolean }) => {
+  const { t } = useTranslation("cores")
+  const ranks = useAtomValue(coreRanksAtom)
+  const r = ranks.get(coreId)
+  if (!r) return null
+  return (
+    <div
+      className={`cores__rank cores__rank--${r.rank === 1 ? "top" : "other"} ${
+        inline ? "cores__save-states--inline" : ""
+      }`}
+      title={t("rank_tip", { downloads: r.downloads, of: r.of })}
+    >
+      {r.rank === 1 ? `★ ${t("most_popular")}` : t("rank", { rank: r.rank, of: r.of })}
+      {` · ${compact.format(r.downloads)}`}
     </div>
   )
 }

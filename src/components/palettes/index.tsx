@@ -89,6 +89,13 @@ export const Palettes = () => {
         )}
       </Controls>
 
+      {mode.name === "list" && (
+        <div className="palettes__intro">
+          <p>{t("intro")}</p>
+          <p>{t("intro_how")}</p>
+        </div>
+      )}
+
       {townOpen && <PaletteTown onClose={() => setTownOpen(false)} />}
 
       {codeModalOpen && (

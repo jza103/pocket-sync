@@ -152,3 +152,32 @@
   margin: 0 0 0 8px;
   vertical-align: middle;
 }
+
+.cores__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 6px;
+
+  .cores__save-states {
+    margin-top: 0;
+  }
+}
+
+.cores__rank {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--muted-text);
+  border: 1px solid var(--border-colour);
+  white-space: nowrap;
+}
+
+.cores__rank--top {
+  color: var(--orange-colour);
+  border-color: color-mix(in srgb, var(--orange-colour), transparent 50%);
+  background: color-mix(in srgb, var(--orange-colour), transparent 88%);
+}

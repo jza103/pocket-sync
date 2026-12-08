@@ -9,7 +9,7 @@ const AI_CHECK_URL =
 
 const INTERVAL_MINS = 30
 
-export const sortingOptionAtom = atom<SortMode>("name")
+export const sortingOptionAtom = atom<SortMode>("system")
 
 export const categoryFilterOptionAtom = atom<string>("All")
 

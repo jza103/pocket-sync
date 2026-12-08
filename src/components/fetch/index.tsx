@@ -78,6 +78,10 @@ export const Fetch = () => {
         </ControlsButton>
       </Controls>
       {newFetchOpen && <NewFetch onClose={() => setNewFetchOpen(false)} />}
+      <div className="fetch__intro">
+        <p>{t("intro")}</p>
+        {list.length === 0 && <p>{t("intro_empty")}</p>}
+      </div>
       <div className="fetch__list">
         {list.map((item, index) => {
           switch (item.type) {

@@ -379,7 +379,7 @@ export type ProgressEvent = {
   total_units: number
 }
 
-export type SortMode = "name" | "last_update"
+export type SortMode = "system" | "popular" | "name" | "last_update"
 
 export type Job = { id: string; status: "Running" | "Stopping" }
 

@@ -167,7 +167,9 @@
       "update_all": "Update All",
       "filters_group": "Filters",
       "sort_options": {
-        "name": "Name",
+        "system": "System",
+        "popular": "Most downloaded",
+        "name": "Core name",
         "last_update": "Last update"
       },
       "save_states": "Save states / sleep only"
@@ -176,7 +178,10 @@
     "installed": "Installed ({count})",
     "not_installed": "Available ({count})",
     "save_states_badge": "Save states",
-    "save_states_tip": "This core supports save states and sleep mode"
+    "save_states_tip": "This core supports save states and sleep mode",
+    "rank": "#{rank} of {of} for this system",
+    "rank_tip": "{downloads, number} downloads on GitHub. Ranked against the other {of} cores for this system.",
+    "most_popular": "Most popular"
   },
   "error": {
     "report": "Something went wrong. Try Retry first. If it keeps happening, copy the text below so it can be looked into.",
@@ -216,7 +221,9 @@
     "types": {
       "archive_org": "Internet Archive",
       "filesystem": "Local Files"
-    }
+    },
+    "intro": "Saved copy rules for files you keep somewhere else, like a folder of ROMs on your PC or an Internet Archive collection. Each rule copies files from that place into a folder on the card, and the Fetch button copies only the ones the card doesn't have yet. Use it to keep the card topped up without dragging files around.",
+    "intro_empty": "You don't have any rules yet. Click \"Add new fetch\" to set one up, for example from a folder of games on your PC to Assets/snes/common on the card."
   },
   "firmware": {
     "current": "Current Firmware: v{version}",
@@ -270,10 +277,10 @@
   },
   "layout": {
     "cores": "Cores",
-    "fetch": "Fetch Files",
+    "fetch": "Copy Files In",
     "update": "Update",
     "firmware": "Firmware",
-    "palettes": "Palettes",
+    "palettes": "Game Boy Palettes",
     "games": "Games",
     "platforms": "Platforms",
     "pocket_sync": "Home",
@@ -366,7 +373,16 @@
         "in_progress": "Downloading file {file_name} ({file_bytes}) for {core_name} ({index}/{total})\n{remaining_bytes} remaining",
         "finished": "Downloaded required files ({index}/{total})"
       }
-    }
+    },
+    "select_core": "Select {core}",
+    "tick_updates": "Tick all updates",
+    "untick_updates": "Untick all updates",
+    "clear_installs": "Clear selected installs",
+    "selection_tip": "Updates start ticked. Tick any new cores you want to install.",
+    "start_both": "Update {u, plural, one {# core} other {# cores}} and install {i, plural, one {# selected} other {# selected}}",
+    "start_update": "Update {count, plural, one {# core} other {# cores}}",
+    "start_install": "Install {count} selected",
+    "start_none": "Tick cores to install or update"
   },
   "plugins": {
     "buttons": {
@@ -420,7 +436,9 @@
       "save": "Save",
       "reset": "Reset",
       "emu_credit": "GB emulator adapted from <1>roblouie/gameboy-emulator</1>"
-    }
+    },
+    "intro": "Colour schemes for original Game Boy games. Black-and-white Game Boy games only have 4 shades, and the Pocket can show them in any 4 colours you like (for example the classic green screen). Each palette here is a .pal file on the card in Assets/gb/common/Palettes.",
+    "intro_how": "Make a new one with \"New Palette\", get ready-made ones from \"Palette Town\", or paste a code someone shared. Then, while playing in a Game Boy core that supports custom palettes, load it from that core's menu on the Pocket."
   },
   "mister_sync": {
     "controls": {
